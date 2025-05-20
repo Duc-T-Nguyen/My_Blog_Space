@@ -1,4 +1,4 @@
-.toggle_btn{
+.toggle-btn {
     background-color: #b7b9ba;
     border: 1px solid #aaa;
     border-radius: 99px;
@@ -6,28 +6,32 @@
     height: 28px;
     transition: background-color 0.1s ease, border-color 0.2s ease;
     cursor: pointer;
-    box-shadow: 1px 1px 10px rgba(0,0,0, 0.748);
+    box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.748);
     position: relative;
+    padding: 0; /* Added to prevent default button padding */
 }
 
-.toggle_btn .thumb{
+.toggle-btn .thumb {
     height: 20px;
     width: 20px;
-    background-color: #fff;
+    background-color: #c48a8a;
+    border-color: #ec7070;
     border-radius: 99px;
-    transform: translateX(0);
-    transition: left .15s ease;
+    transition: left 0.15s ease;
     position: absolute;
     left: 3px;
     top: 50%;
     transform: translateY(-50%);
 }
 
-.toggle_btn:hover{
-
-    background-color: #9534eb;
+.toggle-btn:hover {
+    background-color: #e3dfe7;
 }
 
-.toggle_btn.toggled .thumb{
-    left: calc(50px-20px );
+.toggle-btn.toggled {
+    background-color: #9534eb; /* Added to show active state */
+}
+
+.toggle-btn.toggled .thumb {
+    left: calc(100% - 20px - 3px); /* Better calculation for right position */
 }

@@ -26,6 +26,7 @@ code {
 
   width: 100vw;
   min-height: 100vh;
-  background: #ADB9E3;
+  background: rgb(191, 202, 202);
+  /* #ADB9E3 */
 
 }
