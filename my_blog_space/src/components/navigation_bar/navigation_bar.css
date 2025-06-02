@@ -31,7 +31,7 @@ ul{
 
 .toggle_box{
     display: flex;
-    padding:  5px 5px;
+    padding: 1px 1px;
     background: rgb(99, 95, 95);
     border-radius: 30px;
 }

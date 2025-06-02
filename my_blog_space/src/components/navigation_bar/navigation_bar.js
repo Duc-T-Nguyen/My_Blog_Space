@@ -1,4 +1,4 @@
-import './navigation_bar.css'; // Your CSS file
+import './navigation_bar.css';
 import {Link} from 'react-router-dom';
 import Togglebar from '../../components/toggle_bar/toggle_bar.js'
 

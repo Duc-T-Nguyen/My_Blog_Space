@@ -1,18 +1,3 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}
-
-
 *{
 
   margin: 0;
@@ -22,7 +7,7 @@ code {
 
 }
 
-.container{
+.container {
 
   width: 100vw;
   min-height: 100vh;
@@ -30,3 +15,16 @@ code {
   /* #ADB9E3 */
 
 }
+
+.card_container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  justify-self: flex-start;
+}
+
+.module_pad {
+  padding: 100px;
+}
+
