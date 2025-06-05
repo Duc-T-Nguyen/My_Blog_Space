@@ -10,7 +10,9 @@
 }
 
 ul{
+    display: flex;
     flex: 1;
+    justify-content: center;
     list-style: none;
     text-align: center;
 
@@ -44,10 +46,10 @@ ul{
     margin-left: 20px;
   }
   
-  .light_mode {
+.light_mode {
     cursor: pointer;
     align-items: center;
     width: 40px; 
     height: 40px;
     margin-left: 20px;
-  }
+}

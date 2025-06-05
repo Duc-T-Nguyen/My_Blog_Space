@@ -2,6 +2,7 @@
 .card {
     display: flex;
     box-shadow:  0 4px 8px 0 rgba(136, 92, 92, 0.2);
+    position: relative;
     transition: 0.3s;
     height: 500px;
     width: 700px;
@@ -16,10 +17,13 @@
 }
 
 .titlebox {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     margin-top: 5%;
-    font: bold;
+    font-weight: bold;
     font-family: Georgia;
-    margin-left: 300px;
+
 }
 
 .textbox {
@@ -29,4 +33,5 @@
     margin-left: 50px;
     font-style: normal;
     font-family: Georgia;
+    font-size: large;
 }

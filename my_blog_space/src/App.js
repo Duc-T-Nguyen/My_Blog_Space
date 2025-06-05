@@ -1,37 +1,51 @@
-import NavigationBar from './components/navigation_bar/navigation_bar.js';
-import Cardmodule from './components/card_module.js';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route} from 'react-router-dom';
+import Cardmodule from './components/Cardmodule.js';
+import Homepage from './pages/Homepage';
+import About from './pages/About.js';
+import Portfolio from './pages/Portfolio.js';
+import NavigationBar from './components/navigation_bar/NavigationBar.js';
 
 
 function App() {
-  const map = {
-    'Title 1': 'description 1',
-    'Title 2': 'descrition 2',
+    const map = {
+    'Title 1': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum',
+    'Title 2': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum',
+    'Title 3': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum'
 
-  }
-  return (
+    }
+    return (
+        <>
+            <div className="container">
+                <Router>
+                    <NavigationBar />
 
-      <>
-        <div className="container">
-          <BrowserRouter>
-            <NavigationBar />
-          </BrowserRouter>
+                    <Routes>
 
-          <div className='card_container'>
-            {Object.entries(map).map(([title, description], index) => (
-                <Cardmodule 
-                key={index} 
-                title={title} 
-                description={description} 
-              />
-            ))}
-          </div>
+                        <Route path='/Homepage' element={<Homepage />} />
+                        <Route path='/About' element={<About />} />
+                        <Route path='/Portfolio' element={<Portfolio />} />
 
-        </div>
-        
+                    </Routes>
+                </Router>
+
+                <div className='card_container'>
+                    {Object.entries(map).map(([title, description], index) => (
+                        <Cardmodule 
+                        key={index} 
+                        title={title} 
+                        description={description} 
+                    />
+                    ))}
+                </div>
+
+            </div>
+            
       </>
 
-  );
-}
 
+
+
+
+    );
+}
 export default App;

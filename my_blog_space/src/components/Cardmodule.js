@@ -1,4 +1,4 @@
-import './card_module.css';
+import './Cardmodule.css';
 
 const Cardmodule = ({title, description}) => {
     
