@@ -1,9 +1,24 @@
 import { BrowserRouter as Router, Routes, Route} from 'react-router-dom';
 import Cardmodule from './components/Cardmodule.js';
-import Homepage from './pages/Homepage';
 import About from './pages/About.js';
 import Portfolio from './pages/Portfolio.js';
 import NavigationBar from './components/navigation_bar/NavigationBar.js';
+import ContentPage from './pages/ContentPage.js';
+
+function Homepagecomp ({ cardsData }) {
+return (
+    <div className='card_container'>
+        {Object.entries(cardsData).map(([title, description], index) => (
+            <Cardmodule 
+            key={index} 
+            title={title} 
+            description={description} 
+        />
+        ))}
+    </div>
+);
+
+}
 
 
 function App() {
@@ -18,25 +33,13 @@ function App() {
             <div className="container">
                 <Router>
                     <NavigationBar />
-
                     <Routes>
-
-                        <Route path='/Homepage' element={<Homepage />} />
+                        <Route path='/' element={<Homepagecomp cardsData={map} />} />
+                        <Route path='/ContentPage' element={<ContentPage />} />
                         <Route path='/About' element={<About />} />
                         <Route path='/Portfolio' element={<Portfolio />} />
-
                     </Routes>
                 </Router>
-
-                <div className='card_container'>
-                    {Object.entries(map).map(([title, description], index) => (
-                        <Cardmodule 
-                        key={index} 
-                        title={title} 
-                        description={description} 
-                    />
-                    ))}
-                </div>
 
             </div>
             

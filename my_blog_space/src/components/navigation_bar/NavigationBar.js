@@ -6,10 +6,14 @@ const NavigationBar = () => {
     return (
         <nav className='header_style'>
             <ul>
-                
                 <li>
-                    <Link to='/Homepage' className='link'>
-                        Home
+                    <Link to='/' className='link'>
+                        Main
+                    </Link>
+                </li>
+                <li>
+                    <Link to='/ContentPage' className='link'>
+                        Content Page
                     </Link>
                 </li>
 

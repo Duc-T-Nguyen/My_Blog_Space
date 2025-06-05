@@ -1,4 +1,4 @@
-.header_style{
+.header_style {
 
     width: 100%;
     display: flex;
@@ -9,7 +9,7 @@
     
 }
 
-ul{
+ul {
     display: flex;
     flex: 1;
     justify-content: center;
@@ -18,17 +18,21 @@ ul{
 
 }
 
-.link{
+.link {
     
     font-size: medium;
     font-family: 'sans-serif';
     display: inline-block;
     padding: 10px 5px;
-    color: rgb(153, 145, 145);
+    color: rgb(214, 208, 208);
     margin: 20px 20px;
     font-size: 18px;
     text-decoration: none !important;
 
+}
+
+.link:hover {
+    color: rgb(153, 145, 145);
 }
 
 .toggle_box{
@@ -44,7 +48,7 @@ ul{
     width: 40px; 
     height: 40px;
     margin-left: 20px;
-  }
+}
   
 .light_mode {
     cursor: pointer;
