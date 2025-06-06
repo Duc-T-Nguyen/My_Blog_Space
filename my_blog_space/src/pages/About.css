@@ -1,5 +1,8 @@
-.header {
-
+.about_header {
+    font-family: Georgia;
+    justify-content: center;
+    margin: 10px auto;
+    text-align: center;
     border: 2px solid black;
 
 }

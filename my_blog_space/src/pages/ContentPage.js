@@ -5,7 +5,7 @@ function ContentPage() {
       <>
         <div className="container">
 
-          <h1>Homepage</h1>
+          <h1>Content Page</h1>
 
         </div>
         

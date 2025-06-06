@@ -1,4 +1,5 @@
 import Cardmodule from "../components/Cardmodule";
+import './About.css';
 
 export default function About() {
     const AboutCards = {
@@ -11,9 +12,9 @@ export default function About() {
     }
     return ( 
         <div className='container'>
-            <div className='header'>
+            <div>
 
-                <h1>About Us</h1>
+                <h1  className='about_header'>About Us</h1>
 
             </div>
 
