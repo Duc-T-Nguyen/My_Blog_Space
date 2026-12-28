@@ -1,24 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import MarkdownRenderer from '../components/MarkdownRenderer.js';
 import { getPostBySlug } from '../utils/posts.js';
 import './PostPage.css';
-
-function SafeLink({ href = '', children, ...props }) {
-    const isExternal = /^https?:\/\//i.test(href);
-    if (isExternal) {
-        return (
-            <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
-                {children}
-            </a>
-        );
-    }
-    return (
-        <a href={href} {...props}>
-            {children}
-        </a>
-    );
-}
 
 export default function PostPage() {
     const { slug } = useParams();
@@ -64,12 +47,7 @@ export default function PostPage() {
                 </header>
 
                 <div className="post_body">
-                    <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        components={{ a: SafeLink }}
-                    >
-                        {post.content}
-                    </ReactMarkdown>
+                    <MarkdownRenderer content={post.content} />
                 </div>
             </article>
         </main>

@@ -29,7 +29,8 @@
 }
 
 .toggle-btn.toggled {
-    background-color: #9534eb; /* Added to show active state */
+    background-color: var(--accent-solid);
+    border-color: var(--border-color);
 }
 
 .toggle-btn.toggled .thumb {

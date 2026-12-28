@@ -6,12 +6,13 @@
 
 .post_article {
     width: min(820px, 100%);
-    background-color: #d2dddc;
-    border: 2px solid rgb(170, 146, 146);
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-color);
     border-radius: 16px;
     padding: 40px 48px;
-    box-shadow: 0 4px 12px rgba(136, 92, 92, 0.2);
-    color: #1f1f1f;
+    box-shadow: var(--shadow-card);
+    color: var(--text-primary);
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 .post_not_found {
@@ -25,7 +26,7 @@
 .post_back_link {
     display: inline-block;
     margin-bottom: 24px;
-    color: rgb(100, 68, 80);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
 }
@@ -35,7 +36,7 @@
 }
 
 .post_header {
-    border-bottom: 1px solid rgba(100, 68, 80, 0.25);
+    border-bottom: 1px solid var(--border-subtle);
     padding-bottom: 20px;
     margin-bottom: 28px;
 }
@@ -45,13 +46,14 @@
     font-size: 2.1rem;
     line-height: 1.25;
     margin-bottom: 12px;
+    color: var(--text-heading);
 }
 
 .post_meta {
     display: flex;
     gap: 8px;
     font-size: 0.95rem;
-    color: rgb(100, 68, 80);
+    color: var(--accent);
     margin-bottom: 12px;
 }
 
@@ -62,8 +64,8 @@
 }
 
 .post_tag {
-    background-color: rgba(100, 68, 80, 0.12);
-    color: rgb(100, 68, 80);
+    background-color: var(--accent-soft);
+    color: var(--accent);
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 0.85rem;
@@ -81,7 +83,7 @@
     font-family: Georgia, serif;
     margin-top: 1.6em;
     margin-bottom: 0.6em;
-    color: #1a1a1a;
+    color: var(--text-heading);
 }
 
 .post_body p {
@@ -102,24 +104,24 @@
 }
 
 .post_body blockquote {
-    border-left: 4px solid rgb(100, 68, 80);
+    border-left: 4px solid var(--accent);
     padding: 8px 16px;
     margin: 1.2em 0;
-    background-color: rgba(100, 68, 80, 0.08);
+    background-color: var(--accent-quote-bg);
     font-style: italic;
 }
 
 .post_body code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    background-color: rgba(100, 68, 80, 0.12);
+    background-color: var(--accent-soft);
     padding: 2px 6px;
     border-radius: 4px;
     font-size: 0.9em;
 }
 
 .post_body pre {
-    background-color: #272226;
-    color: #f3eff2;
+    background-color: var(--code-block-bg);
+    color: var(--code-block-text);
     padding: 16px 20px;
     border-radius: 10px;
     overflow-x: auto;
@@ -142,17 +144,17 @@
 
 .post_body th,
 .post_body td {
-    border: 1px solid rgba(100, 68, 80, 0.35);
+    border: 1px solid var(--border-table);
     padding: 10px 14px;
     text-align: left;
 }
 
 .post_body th {
-    background-color: rgba(100, 68, 80, 0.14);
+    background-color: var(--accent-soft);
 }
 
 .post_body a {
-    color: rgb(100, 68, 80);
+    color: var(--accent);
     font-weight: 600;
 }
 

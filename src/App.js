@@ -1,13 +1,16 @@
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Cardmodule from './components/Cardmodule.js';
 import About from './pages/About.js';
-import Portfolio from './pages/Portfolio.js';
+import AddPost from './pages/AddPost.js';
 import NavigationBar from './components/navigation_bar/NavigationBar.js';
 import ContentPage from './pages/ContentPage.js';
 import PostPage from './pages/PostPage.js';
+import { ThemeProvider } from './context/ThemeContext.js';
 import { getAllPosts } from './utils/posts.js';
 
-function Homepagecomp({ posts }) {
+function Homepagecomp() {
+    const posts = getAllPosts();
+
     return (
         <div className='card_container'>
             {posts.map((post) => (
@@ -40,22 +43,22 @@ function NotFound() {
 }
 
 function App() {
-    const posts = getAllPosts();
-
     return (
-        <div className="container">
-            <Router>
-                <NavigationBar />
-                <Routes>
-                    <Route path='/' element={<Homepagecomp posts={posts} />} />
-                    <Route path='/posts/:slug' element={<PostPage />} />
-                    <Route path='/ContentPage' element={<ContentPage />} />
-                    <Route path='/About' element={<About />} />
-                    <Route path='/Portfolio' element={<Portfolio />} />
-                    <Route path='*' element={<NotFound />} />
-                </Routes>
-            </Router>
-        </div>
+        <ThemeProvider>
+            <div className="container">
+                <Router>
+                    <NavigationBar />
+                    <Routes>
+                        <Route path='/' element={<Homepagecomp />} />
+                        <Route path='/posts/:slug' element={<PostPage />} />
+                        <Route path='/ContentPage' element={<ContentPage />} />
+                        <Route path='/About' element={<About />} />
+                        <Route path='/add-post' element={<AddPost />} />
+                        <Route path='*' element={<NotFound />} />
+                    </Routes>
+                </Router>
+            </div>
+        </ThemeProvider>
     );
 }
 

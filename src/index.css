@@ -1,19 +1,96 @@
-*{
+:root {
+  --bg-page: rgb(191, 202, 202);
+  --bg-header: rgb(100, 68, 80);
+  --bg-surface: #d2dddc;
+  --bg-surface-alt: #e4eceb;
+  --bg-input: #f6f9f9;
+  --bg-toolbar-btn: #edf3f2;
+  --toggle-box-bg: rgb(99, 95, 95);
 
+  --border-color: rgb(170, 146, 146);
+  --border-subtle: rgba(100, 68, 80, 0.25);
+  --border-table: rgba(100, 68, 80, 0.35);
+
+  --text-primary: #1f1f1f;
+  --text-heading: #1a1a1a;
+  --text-muted: #555555;
+  --nav-link: rgb(214, 208, 208);
+  --nav-link-hover: rgb(153, 145, 145);
+
+  --accent: rgb(100, 68, 80);
+  --accent-solid: rgb(100, 68, 80);
+  --accent-solid-text: #f3eff2;
+  --accent-soft: rgba(100, 68, 80, 0.12);
+  --accent-soft-hover: rgba(100, 68, 80, 0.16);
+  --accent-quote-bg: rgba(100, 68, 80, 0.08);
+
+  --code-block-bg: #272226;
+  --code-block-text: #f3eff2;
+
+  --shadow-card: 0 4px 8px 0 rgba(136, 92, 92, 0.2);
+  --shadow-card-hover: 0 8px 16px 0 rgb(170, 146, 146);
+
+  --error-bg: #f8d7da;
+  --error-text: #721c24;
+  --error-border: #f5c6cb;
+}
+
+[data-theme="dark"] {
+  --bg-page: #1e2424;
+  --bg-header: #3b262f;
+  --bg-surface: #283131;
+  --bg-surface-alt: #222a2a;
+  --bg-input: #1b2121;
+  --bg-toolbar-btn: #313b3b;
+  --toggle-box-bg: #2c282a;
+
+  --border-color: #6c575c;
+  --border-subtle: rgba(209, 163, 178, 0.22);
+  --border-table: rgba(209, 163, 178, 0.28);
+
+  --text-primary: #e4ebeb;
+  --text-heading: #f0f5f5;
+  --text-muted: #aebbbb;
+  --nav-link: #e2dcdc;
+  --nav-link-hover: #b8a9ae;
+
+  --accent: #d1a3b2;
+  --accent-solid: #6d4756;
+  --accent-solid-text: #f6f1f3;
+  --accent-soft: rgba(209, 163, 178, 0.16);
+  --accent-soft-hover: rgba(209, 163, 178, 0.24);
+  --accent-quote-bg: rgba(209, 163, 178, 0.1);
+
+  --code-block-bg: #161a1a;
+  --code-block-text: #edf2f2;
+
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.38);
+  --shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.55);
+
+  --error-bg: #4a2228;
+  --error-text: #f7c6cc;
+  --error-border: #7c3a44;
+}
+
+* {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   font-family: sans-serif;
+}
 
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .container {
-
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
-  background: rgb(191, 202, 202);
-  /* #ADB9E3 */
-
+  background: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .card_container {
@@ -27,4 +104,3 @@
 .module_pad {
   padding: 100px;
 }
-

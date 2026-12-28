@@ -18,8 +18,8 @@ const NavigationBar = () => {
                 </li>
 
                 <li>
-                    <Link to='/Portfolio' className='link'>
-                        Portfolio
+                    <Link to='/add-post' className='link'>
+                        Add Post
                     </Link>
                 </li>
 

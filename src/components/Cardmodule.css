@@ -1,17 +1,17 @@
 .card {
     display: flex;
-    box-shadow: 0 4px 8px 0 rgba(136, 92, 92, 0.2);
+    box-shadow: var(--shadow-card);
     position: relative;
-    transition: 0.3s;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease, transform 0.2s ease;
     min-height: 280px;
     width: min(700px, 100%);
     margin: 24px;
-    background-color: #d2dddc;
-    border: 2px solid rgb(170, 146, 146);
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-color);
     border-radius: 16px;
     overflow: hidden;
     flex-direction: column;
-    color: #1f1f1f;
+    color: var(--text-primary);
 }
 
 .card_link {
@@ -21,7 +21,7 @@
 }
 
 .card:hover {
-    box-shadow: 0 8px 16px 0 rgb(170, 146, 146);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .card_link:hover {
@@ -43,6 +43,7 @@
     text-align: center;
     font-weight: bold;
     font-family: Georgia, serif;
+    color: var(--text-heading);
 }
 
 .card_meta {
@@ -50,7 +51,7 @@
     justify-content: center;
     gap: 8px;
     font-size: 0.9rem;
-    color: rgb(100, 68, 80);
+    color: var(--accent);
     font-family: sans-serif;
 }
 
@@ -71,8 +72,8 @@
 }
 
 .card_tag {
-    background-color: rgba(100, 68, 80, 0.12);
-    color: rgb(100, 68, 80);
+    background-color: var(--accent-soft);
+    color: var(--accent);
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 0.85rem;
@@ -82,6 +83,6 @@
 .card_read_more {
     font-family: sans-serif;
     font-weight: 600;
-    color: rgb(100, 68, 80);
+    color: var(--accent);
     margin-top: auto;
 }

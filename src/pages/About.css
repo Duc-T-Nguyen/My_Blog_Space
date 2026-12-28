@@ -1,8 +1,8 @@
 .about_header {
-    font-family: Georgia;
+    font-family: Georgia, serif;
     justify-content: center;
-    margin: 10px auto;
+    margin: 0 auto;
+    padding-top: 24px;
     text-align: center;
-    border: 2px solid black;
-
+    color: var(--text-heading);
 }
