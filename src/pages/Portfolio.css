@@ -1,10 +1,10 @@
 .portfolio_page {
-    max-width: 1120px;
+    max-width: 1160px;
     margin: 0 auto;
     padding: 28px 20px 80px;
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 24px;
 }
 
 .portfolio_header {
@@ -25,22 +25,111 @@
     font-size: 1rem;
 }
 
+.portfolio_controls {
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.portfolio_search_input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.portfolio_search_input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.portfolio_categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.portfolio_cat_pill {
+    border: 1px solid var(--border-color);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.portfolio_cat_pill:hover {
+    background-color: var(--accent-soft-hover);
+}
+
+.portfolio_cat_pill_active {
+    background-color: var(--accent-solid);
+    color: var(--accent-solid-text);
+    border-color: var(--accent-solid);
+}
+
+.portfolio_results_bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 10px;
+}
+
+.portfolio_clear_btn {
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.portfolio_clear_btn:hover {
+    background-color: var(--accent-soft);
+}
+
+.portfolio_empty {
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--text-primary);
+}
+
 .portfolio_grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: 24px;
+    gap: 22px;
 }
 
 .project_card {
     background-color: var(--bg-surface);
     border: 2px solid var(--border-color);
     border-radius: 16px;
-    padding: 26px 28px;
+    padding: 24px 26px;
     box-shadow: var(--shadow-card);
     color: var(--text-primary);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
 }
 
@@ -58,9 +147,18 @@
 
 .project_title {
     font-family: Georgia, serif;
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     color: var(--text-heading);
     line-height: 1.3;
+}
+
+.project_repo_name {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: var(--text-muted);
+    margin-top: 2px;
+    word-break: break-all;
 }
 
 .project_status {
@@ -76,15 +174,17 @@
 
 .project_description {
     font-family: Georgia, serif;
-    font-size: 1rem;
-    line-height: 1.65;
+    font-size: 0.98rem;
+    line-height: 1.6;
     color: var(--text-primary);
     flex: 1;
 }
 
-.project_tech_list {
+.project_meta_row {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
 }
 
@@ -93,8 +193,14 @@
     color: var(--accent);
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
+}
+
+.project_thread_count {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
 }
 
 .project_actions {
@@ -109,7 +215,7 @@
 
 .project_link {
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     padding: 7px 14px;
     border-radius: 8px;

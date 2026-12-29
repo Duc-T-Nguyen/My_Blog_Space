@@ -166,17 +166,45 @@ test('edits an existing post from the Search and Edit page edit button', async (
   expect(screen.getByRole('heading', { name: /Updated Section/i })).toBeInTheDocument();
 });
 
-test('renders Portfolio page with project cards and links to blog write-ups', async () => {
+test('renders Portfolio with all repos, filters repos, and opens repo threads with post chains', async () => {
   const user = userEvent.setup();
   render(<App />);
 
   await user.click(screen.getByRole('link', { name: 'Portfolio' }));
   expect(window.location.pathname).toBe('/Portfolio');
   expect(screen.getByRole('heading', { name: 'Portfolio' })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'My Blog Space' })).toBeInTheDocument();
+  expect(screen.getByText(/Showing 26 of 26 repositories/i)).toBeInTheDocument();
 
-  await user.click(screen.getByRole('link', { name: /Architecture write-up/i }));
-  expect(window.location.pathname).toBe('/posts/building-with-react-and-vite');
+  // Search for a specific repo
+  const repoSearch = screen.getByRole('searchbox', { name: /Search repositories/i });
+  await user.type(repoSearch, 'time-travel-proxy');
+  expect(screen.getByRole('heading', { name: 'Time-Travel Proxy' })).toBeInTheDocument();
+  expect(screen.getByText(/Showing 1 of 26 repositories/i)).toBeInTheDocument();
+
+  // Open its dedicated thread
+  await user.click(screen.getByRole('link', { name: /Open thread for Time-Travel Proxy/i }));
+  expect(window.location.pathname).toBe('/portfolio/time-travel-proxy');
+  expect(screen.getByRole('heading', { name: 'Time-Travel Proxy' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /Thread Start: Time-Travel Proxy/i })).toBeInTheDocument();
+
+  // Append a new post to the repo's post chain
+  await user.type(
+    screen.getByPlaceholderText(/Milestone 2: Performance tuning/i),
+    'Replay Engine Notes'
+  );
+  await user.type(
+    screen.getByLabelText(/Thread post markdown content/i),
+    'Added **snapshot replay** support.'
+  );
+  await user.click(screen.getByRole('button', { name: /Post to Thread/i }));
+
+  expect(screen.getByRole('heading', { name: 'Replay Engine Notes' })).toBeInTheDocument();
+  expect(screen.getByText(/2 posts in chain/i)).toBeInTheDocument();
+
+  // Delete the user-added thread post
+  await user.click(screen.getByRole('button', { name: /Delete Replay Engine Notes/i }));
+  expect(screen.queryByRole('heading', { name: 'Replay Engine Notes' })).not.toBeInTheDocument();
+  expect(screen.getByText(/1 post in chain/i)).toBeInTheDocument();
 });
 
 test('renders About page with real sections and no lorem ipsum', async () => {

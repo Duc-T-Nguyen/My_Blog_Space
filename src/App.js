@@ -3,6 +3,7 @@ import Cardmodule from './components/Cardmodule.js';
 import About from './pages/About.js';
 import AddPost from './pages/AddPost.js';
 import Portfolio from './pages/Portfolio.js';
+import RepoThread from './pages/RepoThread.js';
 import NavigationBar from './components/navigation_bar/NavigationBar.js';
 import ContentPage from './pages/ContentPage.js';
 import PostPage from './pages/PostPage.js';
@@ -55,6 +56,7 @@ function App() {
                         <Route path='/ContentPage' element={<ContentPage />} />
                         <Route path='/About' element={<About />} />
                         <Route path='/Portfolio' element={<Portfolio />} />
+                        <Route path='/portfolio/:slug' element={<RepoThread />} />
                         <Route path='/add-post' element={<AddPost />} />
                         <Route path='/edit-post/:slug' element={<AddPost />} />
                         <Route path='*' element={<NotFound />} />
