@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import AttachmentList from '../components/AttachmentList.js';
+import AttachmentManager from '../components/AttachmentManager.js';
 import MarkdownRenderer from '../components/MarkdownRenderer.js';
 import {
     buildMarkdownDocument,
@@ -40,6 +42,9 @@ export default function AddPost() {
         existingPost?.tags ? existingPost.tags.join(', ') : ''
     );
     const [content, setContent] = useState(() => existingPost?.content || '');
+    const [attachments, setAttachments] = useState(
+        () => existingPost?.attachments || []
+    );
     const [mode, setMode] = useState('edit');
     const [error, setError] = useState('');
 
@@ -52,6 +57,7 @@ export default function AddPost() {
                 setSummary(postToEdit.summary || '');
                 setTagsInput((postToEdit.tags || []).join(', '));
                 setContent(postToEdit.content || '');
+                setAttachments(postToEdit.attachments || []);
             }
         } else {
             setTitle('');
@@ -59,6 +65,7 @@ export default function AddPost() {
             setSummary('');
             setTagsInput('');
             setContent('');
+            setAttachments([]);
         }
         setMode('edit');
         setError('');
@@ -127,6 +134,7 @@ export default function AddPost() {
                   summary,
                   tags: parsedTags,
                   content,
+                  attachments,
               })
             : saveUserPost({
                   title,
@@ -134,6 +142,7 @@ export default function AddPost() {
                   summary,
                   tags: parsedTags,
                   content,
+                  attachments,
               });
         navigate(`/posts/${saved.slug}`);
     };
@@ -145,6 +154,7 @@ export default function AddPost() {
             summary,
             tags: parsedTags,
             content,
+            attachments,
         });
         const blob = new Blob([markdownDoc], { type: 'text/markdown;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -274,6 +284,14 @@ export default function AddPost() {
                                 rows={16}
                             />
                         </label>
+
+                        <AttachmentManager
+                            attachments={attachments}
+                            onChange={setAttachments}
+                            onInsertMarkdown={(snippet) =>
+                                insertSnippet({ prefix: `\n${snippet}\n`, suffix: '', placeholder: '' })
+                            }
+                        />
                     </div>
                 ) : (
                     <section
@@ -301,13 +319,18 @@ export default function AddPost() {
 
                         <div className="post_body">
                             {content.trim() ? (
-                                <MarkdownRenderer content={content} />
+                                <MarkdownRenderer
+                                    content={content}
+                                    attachments={attachments}
+                                />
                             ) : (
                                 <p className="preview_empty">
                                     Nothing to preview yet. Switch to Edit Markdown to start writing.
                                 </p>
                             )}
                         </div>
+
+                        <AttachmentList attachments={attachments} />
                     </section>
                 )}
 

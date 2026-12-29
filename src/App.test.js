@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { MAX_LOCAL_FILE_SIZE, readFileAsAttachment } from './utils/attachments';
 import { getAllPosts, getPostBySlug, parseFrontmatter } from './utils/posts';
 
 beforeEach(() => {
@@ -217,6 +218,113 @@ test('renders About page with real sections and no lorem ipsum', async () => {
   expect(screen.getByRole('heading', { name: /What is this Project About/i })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: /Writing Focus & Resources/i })).toBeInTheDocument();
   expect(screen.queryByText(/Lorem ipsum/i)).not.toBeInTheDocument();
+});
+
+test('attaches local files and external links to a post and renders them on PostPage', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(screen.getByRole('link', { name: 'Add Post' }));
+  await user.type(screen.getByPlaceholderText(/Enter post title/i), 'Post With Attachments');
+  await user.type(screen.getByLabelText(/Markdown content/i), 'See attached files below.');
+
+  // Upload a local file
+  const localFile = new File(['hello attachment'], 'notes.txt', { type: 'text/plain' });
+  const fileInput = screen.getByLabelText(/Upload local attachment/i);
+  await user.upload(fileInput, localFile);
+
+  expect(await screen.findByText('notes.txt')).toBeInTheDocument();
+  expect(screen.getByText('Local File')).toBeInTheDocument();
+
+  // Reject unsafe URL
+  const urlInput = screen.getByLabelText(/External attachment URL/i);
+  await user.type(urlInput, 'javascript:alert(1)');
+  await user.click(screen.getByRole('button', { name: /Add Link/i }));
+  expect(screen.getByRole('alert')).toHaveTextContent(/valid http:\/\/ or https:\/\//i);
+
+  // Add valid external link (Google Drive)
+  await user.clear(urlInput);
+  await user.type(urlInput, 'https://drive.google.com/file/d/abc123/view');
+  await user.type(screen.getByLabelText(/External attachment label/i), 'Design Spec');
+  await user.click(screen.getByRole('button', { name: /Add Link/i }));
+
+  expect(screen.getByText('Design Spec')).toBeInTheDocument();
+  expect(screen.getByText('Google Drive')).toBeInTheDocument();
+
+  // Publish and verify attachments render on PostPage
+  await user.click(screen.getByRole('button', { name: /Publish Post/i }));
+  expect(window.location.pathname).toBe('/posts/post-with-attachments');
+  expect(screen.getByRole('heading', { name: /Attachments \(2\)/i })).toBeInTheDocument();
+  expect(screen.getByText('notes.txt')).toBeInTheDocument();
+  expect(screen.getByText('Design Spec')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Open in Google Drive/i })).toHaveAttribute(
+    'rel',
+    'noopener noreferrer'
+  );
+});
+
+test('supports local file uploads up to 5 MB and rejects larger files', async () => {
+  expect(MAX_LOCAL_FILE_SIZE).toBe(5 * 1024 * 1024);
+
+  const fourMbFile = new File([new Uint8Array(4 * 1024 * 1024)], 'deck.pdf', {
+    type: 'application/pdf',
+  });
+  const ok = await readFileAsAttachment(fourMbFile);
+  expect(ok.name).toBe('deck.pdf');
+  expect(ok.kind).toBe('pdf');
+  expect(ok.size).toBe(4 * 1024 * 1024);
+
+  const oversizedFile = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'huge.zip', {
+    type: 'application/zip',
+  });
+  await expect(readFileAsAttachment(oversizedFile)).rejects.toThrow(
+    /5 MB local attachment limit/i
+  );
+});
+
+test('views files inline in markdown and expands PNG/text attachments to full view', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(screen.getByRole('link', { name: 'Add Post' }));
+  await user.type(screen.getByPlaceholderText(/Enter post title/i), 'Visual Post');
+  await user.type(screen.getByLabelText(/Markdown content/i), 'Check this diagram:');
+
+  // Upload a PNG image and a text file
+  const pngFile = new File([new Uint8Array([137, 80, 78, 71])], 'diagram.png', {
+    type: 'image/png',
+  });
+  const textFile = new File(['Full file contents line 1'], 'readme-notes.txt', {
+    type: 'text/plain',
+  });
+  const fileInput = screen.getByLabelText(/Upload local attachment/i);
+  await user.upload(fileInput, [pngFile, textFile]);
+
+  expect(await screen.findByText('diagram.png')).toBeInTheDocument();
+  expect(screen.getByText('readme-notes.txt')).toBeInTheDocument();
+
+  // Insert both into the Markdown content
+  const insertButtons = screen.getAllByRole('button', { name: /Insert in MD/i });
+  await user.click(insertButtons[0]);
+  await user.click(insertButtons[1]);
+
+  await user.click(screen.getByRole('button', { name: /Publish Post/i }));
+  expect(window.location.pathname).toBe('/posts/visual-post');
+
+  // Expand the PNG from the Attachments section at the end of the post
+  await user.click(screen.getByRole('button', { name: /View full file diagram\.png/i }));
+  expect(
+    screen.getByRole('dialog', { name: /Full view of diagram\.png/i })
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Close full view/i }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+  // View the text file directly from the inline link inside the Markdown post
+  await user.click(screen.getByRole('button', { name: /readme-notes\.txt \(View file/i }));
+  expect(
+    screen.getByRole('dialog', { name: /Full view of readme-notes\.txt/i })
+  ).toBeInTheDocument();
+  expect(await screen.findByText(/Full file contents line 1/i)).toBeInTheDocument();
 });
 
 test('loads posts sorted newest first and parses frontmatter', () => {

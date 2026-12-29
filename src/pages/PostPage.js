@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import AttachmentList from '../components/AttachmentList.js';
 import MarkdownRenderer from '../components/MarkdownRenderer.js';
 import { getPostBySlug } from '../utils/posts.js';
 import './PostPage.css';
@@ -51,8 +52,13 @@ export default function PostPage() {
                 </header>
 
                 <div className="post_body">
-                    <MarkdownRenderer content={post.content} />
+                    <MarkdownRenderer
+                        content={post.content}
+                        attachments={post.attachments}
+                    />
                 </div>
+
+                <AttachmentList attachments={post.attachments} />
             </article>
         </main>
     );

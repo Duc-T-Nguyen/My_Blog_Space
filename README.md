@@ -5,7 +5,7 @@ A personal blog built with **React**, **React Router**, and **Vite**, featuring 
 ## Features
 
 - **Markdown-Driven Posts & Dynamic Routes:** `.md` files in `src/posts/` are automatically discovered at build time and served at `/posts/:slug` using `react-markdown` + `remark-gfm` (no `dangerouslySetInnerHTML`).
-- **Add & Edit Posts (`/add-post`, `/edit-post/:slug`):** Write new posts or edit existing ones in Markdown with a formatting toolbar, switch between **Edit Markdown** and **Preview (Read-Only)** modes, save directly in the browser (`localStorage`), or download a frontmatter-formatted `.md` file to commit into `src/posts/`.
+- **Add & Edit Posts (`/add-post`, `/edit-post/:slug`):** Write new posts or edit existing ones in Markdown with a formatting toolbar, attach local files (images, PDFs, docs) or external links (GitHub, Google Drive, Figma, YouTube, Notion, etc.) with one-click Markdown insertion, switch between **Edit Markdown** and **Preview (Read-Only)** modes, save directly in the browser (`localStorage`), or download a frontmatter-formatted `.md` file to commit into `src/posts/`.
 - **Search and Edit (`/ContentPage`):** Search across titles, summaries, tags, and article bodies; filter by tag (including clickable tag links from articles) and year; sort newest/oldest first; browse posts grouped by month and year; and jump directly into editing any post.
 - **Portfolio & Repo Threads (`/Portfolio`, `/portfolio/:slug`):** Showcases all 26 GitHub repositories with search and category filters; each repository opens its own dedicated thread with a connected Markdown post chain where you can append new devlog updates.
 - **About (`/About`):** Structured overview of the blog, bio, writing focus, and links.

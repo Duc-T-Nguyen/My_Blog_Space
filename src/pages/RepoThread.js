@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import AttachmentList from '../components/AttachmentList.js';
+import AttachmentManager from '../components/AttachmentManager.js';
 import MarkdownRenderer from '../components/MarkdownRenderer.js';
 import { getRepoBySlug } from '../data/repos.js';
 import {
@@ -22,6 +24,7 @@ export default function RepoThread() {
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(getTodayDate);
   const [content, setContent] = useState('');
+  const [attachments, setAttachments] = useState([]);
   const [mode, setMode] = useState('edit');
   const [error, setError] = useState('');
 
@@ -30,6 +33,7 @@ export default function RepoThread() {
     setTitle('');
     setDate(getTodayDate());
     setContent('');
+    setAttachments([]);
     setMode('edit');
     setError('');
   }, [slug, repo]);
@@ -62,10 +66,11 @@ export default function RepoThread() {
     }
 
     setError('');
-    addThreadPost(repo.slug, { title, content, date });
+    addThreadPost(repo.slug, { title, content, date, attachments });
     setChain(getThreadPosts(repo.slug));
     setTitle('');
     setContent('');
+    setAttachments([]);
     setDate(getTodayDate());
     setMode('edit');
   };
@@ -151,8 +156,13 @@ export default function RepoThread() {
               </header>
 
               <div className="post_body">
-                <MarkdownRenderer content={entry.content} />
+                <MarkdownRenderer
+                  content={entry.content}
+                  attachments={entry.attachments}
+                />
               </div>
+
+              <AttachmentList attachments={entry.attachments} />
             </article>
           </div>
         ))}
@@ -236,6 +246,14 @@ export default function RepoThread() {
                   rows={8}
                 />
               </label>
+
+              <AttachmentManager
+                attachments={attachments}
+                onChange={setAttachments}
+                onInsertMarkdown={(snippet) =>
+                  setContent((prev) => (prev ? `${prev}\n\n${snippet}` : snippet))
+                }
+              />
             </div>
           ) : (
             <div className="preview_section thread_preview">
@@ -243,13 +261,17 @@ export default function RepoThread() {
               <h3 className="thread_post_title">{title.trim() || 'Untitled Update'}</h3>
               <div className="post_body">
                 {content.trim() ? (
-                  <MarkdownRenderer content={content} />
+                  <MarkdownRenderer
+                    content={content}
+                    attachments={attachments}
+                  />
                 ) : (
                   <p className="preview_empty">
                     Nothing to preview yet. Switch to Edit Markdown to write your update.
                   </p>
                 )}
               </div>
+              <AttachmentList attachments={attachments} />
             </div>
           )}
 

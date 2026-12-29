@@ -1,3 +1,5 @@
+import { serializeAttachmentsForStorage } from './attachments.js';
+
 const postModules = import.meta.glob('../posts/*.md', {
   query: '?raw',
   import: 'default',
@@ -110,7 +112,14 @@ function escapeYamlString(value) {
   return str;
 }
 
-export function buildMarkdownDocument({ title, date, summary, tags = [], content }) {
+export function buildMarkdownDocument({
+  title,
+  date,
+  summary,
+  tags = [],
+  content,
+  attachments = [],
+}) {
   const cleanTags = tags.map((tag) => tag.trim()).filter(Boolean);
   const frontmatterLines = [
     '---',
@@ -126,7 +135,16 @@ export function buildMarkdownDocument({ title, date, summary, tags = [], content
     frontmatterLines.push(`tags: [${cleanTags.join(', ')}]`);
   }
 
-  frontmatterLines.push('---', '', (content || '').trim(), '');
+  const bodyLines = [(content || '').trim()];
+  const externalAttachments = attachments.filter((item) => !item.isLocal && item.url);
+  if (externalAttachments.length > 0) {
+    bodyLines.push('', '## Attachments', '');
+    for (const item of externalAttachments) {
+      bodyLines.push(`- [${item.name}](${item.url}) (${item.source})`);
+    }
+  }
+
+  frontmatterLines.push('---', '', ...bodyLines, '');
   return frontmatterLines.join('\n');
 }
 
@@ -169,7 +187,15 @@ function loadUserPosts() {
   }
 }
 
-export function saveUserPost({ title, date, summary, tags = [], content, slug }) {
+export function saveUserPost({
+  title,
+  date,
+  summary,
+  tags = [],
+  content,
+  slug,
+  attachments = [],
+}) {
   const cleanTitle = (title || '').trim();
   const cleanContent = (content || '').trim();
   const cleanDate = (date || new Date().toISOString().slice(0, 10)).trim();
@@ -197,6 +223,7 @@ export function saveUserPost({ title, date, summary, tags = [], content, slug })
     tags: cleanTags,
     readTime: estimateReadTime(cleanContent),
     content: cleanContent,
+    attachments: serializeAttachmentsForStorage(attachments),
     isUserCreated: true,
   };
 
@@ -210,7 +237,10 @@ export function saveUserPost({ title, date, summary, tags = [], content, slug })
   return newPost;
 }
 
-export function updatePost(originalSlug, { title, date, summary, tags = [], content }) {
+export function updatePost(
+  originalSlug,
+  { title, date, summary, tags = [], content, attachments = [] }
+) {
   const cleanTitle = (title || '').trim();
   const cleanContent = (content || '').trim();
   const cleanDate = (date || new Date().toISOString().slice(0, 10)).trim();
@@ -229,6 +259,7 @@ export function updatePost(originalSlug, { title, date, summary, tags = [], cont
     tags: cleanTags,
     readTime: estimateReadTime(cleanContent),
     content: cleanContent,
+    attachments: serializeAttachmentsForStorage(attachments),
     isUserCreated: true,
   };
 

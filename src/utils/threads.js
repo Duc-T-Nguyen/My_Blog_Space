@@ -1,4 +1,5 @@
 import { getRepoBySlug } from '../data/repos.js';
+import { serializeAttachmentsForStorage } from './attachments.js';
 import { estimateReadTime, getPostBySlug } from './posts.js';
 
 const THREADS_STORAGE_KEY = 'my_blog_space_repo_threads';
@@ -70,7 +71,7 @@ export function getThreadPostCount(repoSlug) {
   return getThreadPosts(repoSlug).length;
 }
 
-export function addThreadPost(repoSlug, { title, content, date }) {
+export function addThreadPost(repoSlug, { title, content, date, attachments = [] }) {
   const cleanTitle = (title || '').trim();
   const cleanContent = (content || '').trim();
   const cleanDate = (date || new Date().toISOString().slice(0, 10)).trim();
@@ -81,6 +82,7 @@ export function addThreadPost(repoSlug, { title, content, date }) {
     date: cleanDate,
     content: cleanContent,
     readTime: estimateReadTime(cleanContent),
+    attachments: serializeAttachmentsForStorage(attachments),
     isUserCreated: true,
   };
 
