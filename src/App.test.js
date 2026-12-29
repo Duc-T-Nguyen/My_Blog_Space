@@ -9,11 +9,12 @@ beforeEach(() => {
   window.history.pushState({}, '', '/');
 });
 
-test('renders navigation bar with Add Post and markdown post cards on homepage', () => {
+test('renders navigation bar with Search and Edit, Add Post, Portfolio, and About', () => {
   render(<App />);
   expect(screen.getByRole('link', { name: 'Main' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Search and Edit' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Add Post' })).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Portfolio' })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Portfolio' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'About' })).toBeInTheDocument();
   expect(screen.getByText(/Welcome to My Blog Space/i)).toBeInTheDocument();
   expect(screen.getByText(/Building a Fast Blog with React and Vite/i)).toBeInTheDocument();
@@ -87,6 +88,107 @@ test('toggles between light and dark theme and persists preference', async () =>
 
   expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   expect(window.localStorage.getItem('my_blog_space_theme')).toBe('light');
+});
+
+test('filters Search and Edit page by search, tag, and archive sort order', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(screen.getByRole('link', { name: 'Search and Edit' }));
+  expect(screen.getByRole('heading', { name: /Search and Edit/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /December 2026/i })).toBeInTheDocument();
+
+  // Search filter
+  const searchInput = screen.getByRole('searchbox', { name: /Search posts/i });
+  await user.type(searchInput, 'security');
+  expect(
+    screen.getByText(/Frontend Security Checklist for Personal Blogs/i)
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/Welcome to My Blog Space/i)).not.toBeInTheDocument();
+
+  // Empty state + clear filters
+  await user.clear(searchInput);
+  await user.type(searchInput, 'no-such-keyword-xyz');
+  expect(screen.getByRole('heading', { name: /No matching posts/i })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Clear filters/i }));
+  expect(screen.getByText(/Welcome to My Blog Space/i)).toBeInTheDocument();
+
+  // Tag filter
+  await user.click(screen.getByRole('button', { name: /#vite/i }));
+  expect(screen.getByText(/Building a Fast Blog with React and Vite/i)).toBeInTheDocument();
+  expect(screen.queryByText(/Welcome to My Blog Space/i)).not.toBeInTheDocument();
+
+  // Clear tag filter and test sort order
+  await user.click(screen.getByRole('button', { name: /^All \(/i }));
+  await user.selectOptions(screen.getByLabelText(/Sort posts/i), 'oldest');
+  const headings = screen.getAllByRole('heading', { level: 2 });
+  expect(headings[1]).toHaveTextContent(/Frontend Security Checklist/i);
+});
+
+test('clicking a tag on PostPage navigates to filtered Search and Edit page', async () => {
+  const user = userEvent.setup();
+  window.history.pushState({}, '', '/posts/building-with-react-and-vite');
+  render(<App />);
+
+  await user.click(screen.getByRole('link', { name: '#vite' }));
+  expect(window.location.pathname).toBe('/ContentPage');
+  expect(window.location.search).toBe('?tag=vite');
+  expect(screen.getByText(/Building a Fast Blog with React and Vite/i)).toBeInTheDocument();
+  expect(screen.queryByText(/Welcome to My Blog Space/i)).not.toBeInTheDocument();
+});
+
+test('edits an existing post from the Search and Edit page edit button', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(screen.getByRole('link', { name: 'Search and Edit' }));
+  await user.click(screen.getByRole('link', { name: /Edit Welcome to My Blog Space/i }));
+
+  expect(window.location.pathname).toBe('/edit-post/welcome-to-my-blog-space');
+  expect(screen.getByRole('heading', { name: /Edit Post/i })).toBeInTheDocument();
+
+  const titleInput = screen.getByPlaceholderText(/Enter post title/i);
+  expect(titleInput).toHaveValue('Welcome to My Blog Space');
+
+  await user.clear(titleInput);
+  await user.type(titleInput, 'Welcome to My Updated Blog Space');
+
+  const contentInput = screen.getByLabelText(/Markdown content/i);
+  await user.clear(contentInput);
+  await user.type(contentInput, '## Updated Section\n\nEdited content works!');
+
+  await user.click(screen.getByRole('button', { name: /Save Changes/i }));
+
+  expect(window.location.pathname).toBe('/posts/welcome-to-my-blog-space');
+  expect(
+    screen.getByRole('heading', { name: /Welcome to My Updated Blog Space/i })
+  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /Updated Section/i })).toBeInTheDocument();
+});
+
+test('renders Portfolio page with project cards and links to blog write-ups', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(screen.getByRole('link', { name: 'Portfolio' }));
+  expect(window.location.pathname).toBe('/Portfolio');
+  expect(screen.getByRole('heading', { name: 'Portfolio' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'My Blog Space' })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('link', { name: /Architecture write-up/i }));
+  expect(window.location.pathname).toBe('/posts/building-with-react-and-vite');
+});
+
+test('renders About page with real sections and no lorem ipsum', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(screen.getByRole('link', { name: 'About' }));
+  expect(window.location.pathname).toBe('/About');
+  expect(screen.getByRole('heading', { name: 'About Us' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /What is this Project About/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /Writing Focus & Resources/i })).toBeInTheDocument();
+  expect(screen.queryByText(/Lorem ipsum/i)).not.toBeInTheDocument();
 });
 
 test('loads posts sorted newest first and parses frontmatter', () => {

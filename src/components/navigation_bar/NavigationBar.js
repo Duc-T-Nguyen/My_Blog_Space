@@ -13,13 +13,19 @@ const NavigationBar = () => {
                 </li>
                 <li>
                     <Link to='/ContentPage' className='link'>
-                        Content Page
+                        Search and Edit
                     </Link>
                 </li>
 
                 <li>
                     <Link to='/add-post' className='link'>
                         Add Post
+                    </Link>
+                </li>
+
+                <li>
+                    <Link to='/Portfolio' className='link'>
+                        Portfolio
                     </Link>
                 </li>
 

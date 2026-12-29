@@ -1,11 +1,13 @@
-import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import MarkdownRenderer from '../components/MarkdownRenderer.js';
 import {
     buildMarkdownDocument,
     estimateReadTime,
+    getPostBySlug,
     saveUserPost,
     slugify,
+    updatePost,
 } from '../utils/posts.js';
 import './PostPage.css';
 import './AddPost.css';
@@ -20,24 +22,68 @@ const TOOLBAR_ITEMS = [
     { label: 'Link', prefix: '[', suffix: '](https://example.com)', placeholder: 'link text' },
 ];
 
+function getTodayDate() {
+    return new Date().toISOString().slice(0, 10);
+}
+
 export default function AddPost() {
     const navigate = useNavigate();
+    const { slug: editSlug } = useParams();
+    const isEditing = Boolean(editSlug);
+    const existingPost = isEditing ? getPostBySlug(editSlug) : null;
     const textareaRef = useRef(null);
 
-    const [title, setTitle] = useState('');
-    const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-    const [summary, setSummary] = useState('');
-    const [tagsInput, setTagsInput] = useState('');
-    const [content, setContent] = useState('');
+    const [title, setTitle] = useState(() => existingPost?.title || '');
+    const [date, setDate] = useState(() => existingPost?.date || getTodayDate());
+    const [summary, setSummary] = useState(() => existingPost?.summary || '');
+    const [tagsInput, setTagsInput] = useState(() =>
+        existingPost?.tags ? existingPost.tags.join(', ') : ''
+    );
+    const [content, setContent] = useState(() => existingPost?.content || '');
     const [mode, setMode] = useState('edit');
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (editSlug) {
+            const postToEdit = getPostBySlug(editSlug);
+            if (postToEdit) {
+                setTitle(postToEdit.title || '');
+                setDate(postToEdit.date || getTodayDate());
+                setSummary(postToEdit.summary || '');
+                setTagsInput((postToEdit.tags || []).join(', '));
+                setContent(postToEdit.content || '');
+            }
+        } else {
+            setTitle('');
+            setDate(getTodayDate());
+            setSummary('');
+            setTagsInput('');
+            setContent('');
+        }
+        setMode('edit');
+        setError('');
+    }, [editSlug]);
+
+    if (isEditing && !existingPost) {
+        return (
+            <main className="post_page">
+                <article className="post_article post_not_found">
+                    <h1>Post not found</h1>
+                    <p>The post you are trying to edit does not exist.</p>
+                    <Link to="/ContentPage" className="post_back_link">
+                        ← Back to Search and Edit
+                    </Link>
+                </article>
+            </main>
+        );
+    }
 
     const parsedTags = tagsInput
         .split(',')
         .map((tag) => tag.trim())
         .filter(Boolean);
 
-    const previewSlug = slugify(title) || 'your-post-slug';
+    const previewSlug = isEditing ? editSlug : slugify(title) || 'your-post-slug';
 
     const insertSnippet = ({ prefix, suffix, placeholder }) => {
         const el = textareaRef.current;
@@ -60,7 +106,7 @@ export default function AddPost() {
         });
     };
 
-    const handlePublish = (event) => {
+    const handleSubmit = (event) => {
         event.preventDefault();
         if (!title.trim()) {
             setError('Please enter a title for your post.');
@@ -68,19 +114,27 @@ export default function AddPost() {
             return;
         }
         if (!content.trim()) {
-            setError('Please write some Markdown content before publishing.');
+            setError('Please write some Markdown content before saving.');
             setMode('edit');
             return;
         }
 
         setError('');
-        const saved = saveUserPost({
-            title,
-            date,
-            summary,
-            tags: parsedTags,
-            content,
-        });
+        const saved = isEditing
+            ? updatePost(editSlug, {
+                  title,
+                  date,
+                  summary,
+                  tags: parsedTags,
+                  content,
+              })
+            : saveUserPost({
+                  title,
+                  date,
+                  summary,
+                  tags: parsedTags,
+                  content,
+              });
         navigate(`/posts/${saved.slug}`);
     };
 
@@ -105,10 +159,12 @@ export default function AddPost() {
 
     return (
         <main className="add_post_page">
-            <form className="add_post_card" onSubmit={handlePublish} noValidate>
+            <form className="add_post_card" onSubmit={handleSubmit} noValidate>
                 <div className="add_post_topbar">
                     <div>
-                        <h1 className="add_post_heading">Add Post</h1>
+                        <h1 className="add_post_heading">
+                            {isEditing ? 'Edit Post' : 'Add Post'}
+                        </h1>
                         <p className="add_post_slug_hint">
                             Route: <code>/posts/{previewSlug}</code>
                         </p>
@@ -256,6 +312,11 @@ export default function AddPost() {
                 )}
 
                 <div className="add_post_actions">
+                    {isEditing && (
+                        <Link to="/ContentPage" className="action_btn action_secondary action_link">
+                            Cancel
+                        </Link>
+                    )}
                     <button
                         type="button"
                         className="action_btn action_secondary"
@@ -264,7 +325,7 @@ export default function AddPost() {
                         Download .md
                     </button>
                     <button type="submit" className="action_btn action_primary">
-                        Publish Post
+                        {isEditing ? 'Save Changes' : 'Publish Post'}
                     </button>
                 </div>
             </form>

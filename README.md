@@ -1,70 +1,79 @@
-# Getting Started with Create React App
+# My Blog Space
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A personal blog built with **React**, **React Router**, and **Vite**, featuring Markdown-driven posts, an in-app Markdown editor with read-only preview, a searchable/taggable archive, and a light/dark theme toggle.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Markdown-Driven Posts & Dynamic Routes:** `.md` files in `src/posts/` are automatically discovered at build time and served at `/posts/:slug` using `react-markdown` + `remark-gfm` (no `dangerouslySetInnerHTML`).
+- **Add & Edit Posts (`/add-post`, `/edit-post/:slug`):** Write new posts or edit existing ones in Markdown with a formatting toolbar, switch between **Edit Markdown** and **Preview (Read-Only)** modes, save directly in the browser (`localStorage`), or download a frontmatter-formatted `.md` file to commit into `src/posts/`.
+- **Search and Edit (`/ContentPage`):** Search across titles, summaries, tags, and article bodies; filter by tag (including clickable tag links from articles) and year; sort newest/oldest first; browse posts grouped by month and year; and jump directly into editing any post.
+- **Portfolio & About (`/Portfolio`, `/About`):** Showcase projects with tech-stack badges, GitHub links, and linked blog write-ups alongside a structured About page.
+- **Light & Dark Theme:** Toggle between the default theme and a darker variant of the same palette via the navbar switch, persisted in `localStorage`.
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- [React 19](https://react.dev/) & [React Router 7](https://reactrouter.com/)
+- [Vite 6](https://vite.dev/)
+- [react-markdown](https://github.com/remarkjs/react-markdown) & [remark-gfm](https://github.com/remarkjs/remark-gfm)
+- [Vitest](https://vitest.dev/) & [React Testing Library](https://testing-library.com/)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Getting Started
 
-### `npm test`
+```bash
+npm install
+npm run dev
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Open the local URL printed by Vite (typically `http://localhost:5173`).
 
-### `npm run build`
+### Available Scripts
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| Command | Description |
+| ------- | ----------- |
+| `npm run dev` (or `npm start`) | Start the Vite development server |
+| `npm test` | Run the Vitest test suite (`vitest run`) |
+| `npm run build` | Build the production bundle into `dist/` |
+| `npm run preview` | Preview the production build locally |
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Publishing a New Post
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+You can publish posts in two ways:
 
-### `npm run eject`
+1. **In the app:** Open **Add Post** (`/add-post`), write in Markdown, check the read-only preview, and click **Publish Post** (saved locally in your browser) or **Download `.md`** to save the file into `src/posts/`.
+2. **Directly in Git:** Add a `.md` file inside `src/posts/` with YAML frontmatter:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```markdown
+---
+title: My New Post
+date: 2026-12-28
+summary: Short summary displayed on post cards.
+tags: [react, notes]
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Write your post content in Markdown here.
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Project Structure
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```text
+src/
+├── components/
+│   ├── Cardmodule.js          # Reusable post/info card
+│   ├── MarkdownRenderer.js    # Safe React Markdown + GFM renderer
+│   ├── navigation_bar/        # Top navigation bar
+│   └── toggle_bar/            # Light/dark theme switch
+├── context/
+│   └── ThemeContext.js        # Global theme state & persistence
+├── pages/
+│   ├── About.js               # About page
+│   ├── AddPost.js             # Markdown editor with Edit/Preview toggle
+│   ├── ContentPage.js         # Searchable, taggable, grouped archive
+│   └── PostPage.js            # Dynamic /posts/:slug reader view
+├── posts/                     # Static Markdown blog posts (*.md)
+└── utils/
+    └── posts.js               # Frontmatter parser, loader, & post storage
+```
 
-## Learn More
+## Security
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+See [SECURITY.md](./SECURITY.md) for supported versions, vulnerability reporting via GitHub Security Advisories, and frontend security practices.

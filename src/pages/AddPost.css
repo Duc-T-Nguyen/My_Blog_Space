@@ -229,6 +229,12 @@
     background-color: var(--accent-soft);
 }
 
+.action_link {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
 @media (max-width: 640px) {
     .add_post_card {
         padding: 20px 18px;

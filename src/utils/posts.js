@@ -210,6 +210,38 @@ export function saveUserPost({ title, date, summary, tags = [], content, slug })
   return newPost;
 }
 
+export function updatePost(originalSlug, { title, date, summary, tags = [], content }) {
+  const cleanTitle = (title || '').trim();
+  const cleanContent = (content || '').trim();
+  const cleanDate = (date || new Date().toISOString().slice(0, 10)).trim();
+  const cleanTags = Array.isArray(tags)
+    ? tags.map((t) => t.trim()).filter(Boolean)
+    : String(tags || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+  const updatedPost = {
+    slug: originalSlug,
+    title: cleanTitle || originalSlug,
+    date: cleanDate,
+    summary: (summary || '').trim() || createExcerpt(cleanContent),
+    tags: cleanTags,
+    readTime: estimateReadTime(cleanContent),
+    content: cleanContent,
+    isUserCreated: true,
+  };
+
+  const userPosts = loadUserPosts().filter((post) => post.slug !== originalSlug);
+  userPosts.unshift(updatedPost);
+
+  if (typeof window !== 'undefined' && window.localStorage) {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(userPosts));
+  }
+
+  return updatedPost;
+}
+
 export function getAllPosts() {
   const userPosts = loadUserPosts();
   const bySlug = new Map();

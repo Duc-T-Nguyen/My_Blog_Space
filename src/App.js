@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Cardmodule from './components/Cardmodule.js';
 import About from './pages/About.js';
 import AddPost from './pages/AddPost.js';
+import Portfolio from './pages/Portfolio.js';
 import NavigationBar from './components/navigation_bar/NavigationBar.js';
 import ContentPage from './pages/ContentPage.js';
 import PostPage from './pages/PostPage.js';
@@ -53,7 +54,9 @@ function App() {
                         <Route path='/posts/:slug' element={<PostPage />} />
                         <Route path='/ContentPage' element={<ContentPage />} />
                         <Route path='/About' element={<About />} />
+                        <Route path='/Portfolio' element={<Portfolio />} />
                         <Route path='/add-post' element={<AddPost />} />
+                        <Route path='/edit-post/:slug' element={<AddPost />} />
                         <Route path='*' element={<NotFound />} />
                     </Routes>
                 </Router>

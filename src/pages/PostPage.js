@@ -38,9 +38,13 @@ export default function PostPage() {
                     {post.tags.length > 0 && (
                         <div className="post_tags">
                             {post.tags.map((tag) => (
-                                <span key={tag} className="post_tag">
+                                <Link
+                                    key={tag}
+                                    to={`/ContentPage?tag=${encodeURIComponent(tag)}`}
+                                    className="post_tag post_tag_link"
+                                >
                                     #{tag}
-                                </span>
+                                </Link>
                             ))}
                         </div>
                     )}

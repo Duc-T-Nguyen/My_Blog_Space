@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import './Cardmodule.css';
 
-const Cardmodule = ({ title, description, to, date, readTime, tags = [] }) => {
-    const content = (
-        <div className="card_inner">
+const Cardmodule = ({ title, description, to, editTo, date, readTime, tags = [] }) => {
+    const body = (
+        <>
             <h2 className='titlebox'>{title}</h2>
 
             {(date || readTime) && (
@@ -25,20 +25,49 @@ const Cardmodule = ({ title, description, to, date, readTime, tags = [] }) => {
                     ))}
                 </div>
             )}
-
-            {to && <span className='card_read_more'>Read post →</span>}
-        </div>
+        </>
     );
+
+    if (to && editTo) {
+        return (
+            <article className="card card_interactive">
+                <div className="card_inner">
+                    <Link to={to} className="card_main_link">
+                        {body}
+                    </Link>
+                    <div className="card_footer">
+                        <Link to={to} className="card_read_more">
+                            Read post →
+                        </Link>
+                        <Link
+                            to={editTo}
+                            className="card_edit_btn"
+                            aria-label={`Edit ${title}`}
+                        >
+                            Edit
+                        </Link>
+                    </div>
+                </div>
+            </article>
+        );
+    }
 
     if (to) {
         return (
             <Link to={to} className="card card_link">
-                {content}
+                <div className="card_inner">
+                    {body}
+                    <span className='card_read_more'>Read post →</span>
+                </div>
             </Link>
         );
     }
 
-    return <div className="card">{content}</div>;
+    return (
+        <div className="card">
+            <div className="card_inner">{body}</div>
+        </div>
+    );
 };
 
 export default Cardmodule;

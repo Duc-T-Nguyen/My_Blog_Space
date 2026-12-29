@@ -24,8 +24,47 @@
     box-shadow: var(--shadow-card-hover);
 }
 
-.card_link:hover {
+.card_link:hover,
+.card_interactive:hover {
     transform: translateY(-2px);
+}
+
+.card_main_link {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    text-decoration: none;
+    color: inherit;
+}
+
+.card_footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.card_edit_btn {
+    border: 1px solid var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-family: sans-serif;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.card_edit_btn:hover {
+    background-color: var(--accent-solid);
+    color: var(--accent-solid-text);
+    border-color: var(--accent-solid);
 }
 
 .card_inner {
