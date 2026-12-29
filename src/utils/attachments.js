@@ -6,6 +6,33 @@ const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|avif|bmp|ico)(\?.*)?$/i;
 const PDF_EXT_RE = /\.pdf(\?.*)?$/i;
 const TEXT_EXT_RE = /\.(txt|md|markdown|json|csv|js|jsx|ts|tsx|py|java|c|cpp|h|css|html|xml|yml|yaml|sh|log)(\?.*)?$/i;
 export const ATTACHMENT_SCHEME_RE = /^attachment:\/\/([a-zA-Z0-9_-]+)$/;
+const SAFE_DATA_IMAGE_RE = /^data:image\/(png|jpe?g|gif|webp|avif|bmp|x-icon);/i;
+const SAFE_DATA_PDF_RE = /^data:application\/pdf;/i;
+const SAFE_DATA_GENERAL_RE = /^data:[a-z0-9.+-]+\/[a-z0-9.+-]+(;charset=[^;,]+)?(;base64)?,/i;
+const UNSAFE_DATA_MIME_RE = /^data:(text\/html|application\/xhtml\+xml|image\/svg\+xml|application\/javascript|text\/javascript)/i;
+
+export function getSafeAttachmentUrl(attachment, resolvedUrl = '', context = 'link') {
+  const candidate = String(resolvedUrl || attachment?.url || '').trim();
+  if (!candidate) return '';
+
+  if (attachment?.isLocal) {
+    if (candidate.startsWith('blob:')) {
+      return candidate;
+    }
+    if (context === 'image') {
+      return SAFE_DATA_IMAGE_RE.test(candidate) ? candidate : '';
+    }
+    if (context === 'pdf') {
+      return SAFE_DATA_PDF_RE.test(candidate) ? candidate : '';
+    }
+    if (UNSAFE_DATA_MIME_RE.test(candidate)) {
+      return '';
+    }
+    return SAFE_DATA_GENERAL_RE.test(candidate) ? candidate : '';
+  }
+
+  return isSafeExternalUrl(candidate) ? candidate : '';
+}
 
 export function formatFileSize(bytes) {
   if (!Number.isFinite(bytes) || bytes < 0) return '';

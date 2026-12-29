@@ -1,9 +1,38 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import './Cardmodule.css';
 
-const Cardmodule = ({ title, description, to, editTo, date, readTime, tags = [] }) => {
+const Cardmodule = ({
+    title,
+    description,
+    to,
+    editTo,
+    onDelete,
+    date,
+    readTime,
+    tags = [],
+    badge,
+    badgeVariant = 'general',
+    actionLabel = 'Read post →',
+}) => {
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
+
     const body = (
         <>
+            {badge && (
+                <div className="card_badge_row">
+                    <span
+                        className={`card_origin_badge ${
+                            badgeVariant === 'thread'
+                                ? 'card_origin_badge_thread'
+                                : 'card_origin_badge_general'
+                        }`}
+                    >
+                        {badge}
+                    </span>
+                </div>
+            )}
+
             <h2 className='titlebox'>{title}</h2>
 
             {(date || readTime) && (
@@ -28,7 +57,7 @@ const Cardmodule = ({ title, description, to, editTo, date, readTime, tags = [] 
         </>
     );
 
-    if (to && editTo) {
+    if (to && (editTo || onDelete)) {
         return (
             <article className="card card_interactive">
                 <div className="card_inner">
@@ -37,15 +66,51 @@ const Cardmodule = ({ title, description, to, editTo, date, readTime, tags = [] 
                     </Link>
                     <div className="card_footer">
                         <Link to={to} className="card_read_more">
-                            Read post →
+                            {actionLabel}
                         </Link>
-                        <Link
-                            to={editTo}
-                            className="card_edit_btn"
-                            aria-label={`Edit ${title}`}
-                        >
-                            Edit
-                        </Link>
+                        <div className="card_footer_actions">
+                            {editTo && (
+                                <Link
+                                    to={editTo}
+                                    className="card_edit_btn"
+                                    aria-label={`Edit ${title}`}
+                                >
+                                    Edit
+                                </Link>
+                            )}
+                            {onDelete &&
+                                (confirmingDelete ? (
+                                    <div className="card_delete_confirm">
+                                        <button
+                                            type="button"
+                                            className="card_delete_btn card_delete_btn_confirm"
+                                            aria-label={`Confirm delete ${title}`}
+                                            onClick={() => {
+                                                setConfirmingDelete(false);
+                                                onDelete();
+                                            }}
+                                        >
+                                            Confirm
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="card_cancel_btn"
+                                            onClick={() => setConfirmingDelete(false)}
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className="card_delete_btn"
+                                        aria-label={`Delete ${title}`}
+                                        onClick={() => setConfirmingDelete(true)}
+                                    >
+                                        Delete
+                                    </button>
+                                ))}
+                        </div>
                     </div>
                 </div>
             </article>
@@ -57,7 +122,7 @@ const Cardmodule = ({ title, description, to, editTo, date, readTime, tags = [] 
             <Link to={to} className="card card_link">
                 <div className="card_inner">
                     {body}
-                    <span className='card_read_more'>Read post →</span>
+                    <span className='card_read_more'>{actionLabel}</span>
                 </div>
             </Link>
         );

@@ -90,10 +90,37 @@
     cursor: pointer;
 }
 
+.scope_filter_bar,
 .tag_filter_bar {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+}
+
+.separated_post_sections {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.post_category_section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.post_category_header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 10px;
+}
+
+.post_category_title {
+    font-family: Georgia, serif;
+    font-size: 1.65rem;
+    color: var(--text-heading);
 }
 
 .tag_pill {

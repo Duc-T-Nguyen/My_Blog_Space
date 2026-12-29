@@ -1,4 +1,5 @@
 import { serializeAttachmentsForStorage } from './attachments.js';
+import { deleteBlobFromStore } from './blobStore.js';
 
 const postModules = import.meta.glob('../posts/*.md', {
   query: '?raw',
@@ -7,6 +8,8 @@ const postModules = import.meta.glob('../posts/*.md', {
 });
 
 const STORAGE_KEY = 'my_blog_space_user_posts';
+const DELETED_STORAGE_KEY = 'my_blog_space_deleted_posts';
+const FORBIDDEN_FRONTMATTER_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 function stripQuotes(value) {
   const trimmed = value.trim();
@@ -59,6 +62,10 @@ export function parseFrontmatter(raw) {
     }
 
     const key = trimmed.slice(0, colonIndex).trim();
+    if (!key || FORBIDDEN_FRONTMATTER_KEYS.has(key)) {
+      currentListKey = null;
+      continue;
+    }
     const rawValue = trimmed.slice(colonIndex + 1).trim();
 
     if (rawValue === '') {
@@ -187,6 +194,29 @@ function loadUserPosts() {
   }
 }
 
+function loadDeletedSlugs() {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return new Set();
+  }
+  try {
+    const raw = window.localStorage.getItem(DELETED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDeletedSlugs(slugsSet) {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    window.localStorage.setItem(
+      DELETED_STORAGE_KEY,
+      JSON.stringify(Array.from(slugsSet))
+    );
+  }
+}
+
 export function saveUserPost({
   title,
   date,
@@ -273,15 +303,46 @@ export function updatePost(
   return updatedPost;
 }
 
+export function deletePost(slug) {
+  if (!slug) return false;
+
+  const existing = getPostBySlug(slug);
+  if (existing && Array.isArray(existing.attachments)) {
+    for (const att of existing.attachments) {
+      if (att && att.storage === 'idb' && att.id) {
+        deleteBlobFromStore(att.id);
+      }
+    }
+  }
+
+  const userPosts = loadUserPosts().filter((post) => post.slug !== slug);
+  if (typeof window !== 'undefined' && window.localStorage) {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(userPosts));
+  }
+
+  if (staticPosts.some((post) => post.slug === slug)) {
+    const deleted = loadDeletedSlugs();
+    deleted.add(slug);
+    saveDeletedSlugs(deleted);
+  }
+
+  return true;
+}
+
 export function getAllPosts() {
   const userPosts = loadUserPosts();
+  const deletedSlugs = loadDeletedSlugs();
   const bySlug = new Map();
 
   for (const post of staticPosts) {
-    bySlug.set(post.slug, post);
+    if (!deletedSlugs.has(post.slug)) {
+      bySlug.set(post.slug, post);
+    }
   }
   for (const post of userPosts) {
-    bySlug.set(post.slug, post);
+    if (!deletedSlugs.has(post.slug)) {
+      bySlug.set(post.slug, post);
+    }
   }
 
   return Array.from(bySlug.values()).sort((a, b) =>

@@ -23,12 +23,84 @@
     gap: 16px;
 }
 
+.post_topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
 .post_back_link {
     display: inline-block;
-    margin-bottom: 24px;
     color: var(--accent);
     text-decoration: none;
     font-weight: 600;
+}
+
+.post_readonly_badge {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border-color);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.post_topbar_actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.post_edit_link {
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.post_edit_link:hover {
+    background-color: var(--accent-solid);
+    color: var(--accent-solid-text);
+    border-color: var(--accent-solid);
+}
+
+.post_delete_confirm {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.post_delete_btn {
+    border: 1px solid var(--error-border);
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.post_cancel_btn {
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .post_back_link:hover {

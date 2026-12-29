@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   decodeDataUrlText,
   formatFileSize,
+  getSafeAttachmentUrl,
   isTextAttachment,
 } from '../utils/attachments.js';
 import { getBlobFromStore, isIndexedDbAvailable } from '../utils/blobStore.js';
@@ -11,7 +12,18 @@ export default function AttachmentViewerModal({ attachment, resolvedUrl, onClose
   const [textContent, setTextContent] = useState(null);
   const [loadingText, setLoadingText] = useState(false);
 
-  const effectiveUrl = resolvedUrl || attachment?.url || '';
+  const rawUrl = resolvedUrl || attachment?.url || '';
+  const effectiveUrl = attachment
+    ? getSafeAttachmentUrl(
+        attachment,
+        rawUrl,
+        attachment.kind === 'image'
+          ? 'image'
+          : attachment.kind === 'pdf'
+            ? 'pdf'
+            : 'link'
+      )
+    : '';
   const isText = isTextAttachment(attachment);
 
   useEffect(() => {
@@ -137,6 +149,8 @@ export default function AttachmentViewerModal({ attachment, resolvedUrl, onClose
               src={effectiveUrl}
               title={attachment.name}
               className="viewer_pdf_frame"
+              sandbox="allow-same-origin"
+              referrerPolicy="no-referrer"
             />
           ) : isText ? (
             loadingText ? (

@@ -8,17 +8,20 @@ import './MarkdownRenderer.css';
 
 const SAFE_DATA_IMAGE_RE = /^data:image\/(png|jpe?g|gif|webp|avif|bmp|x-icon);/i;
 
-function safeUrlTransform(url) {
+function safeUrlTransform(url, key) {
   const trimmed = String(url || '').trim();
   if (!trimmed) return '';
   if (
     /^https?:\/\//i.test(trimmed) ||
-    /^mailto:/i.test(trimmed) ||
     ATTACHMENT_SCHEME_RE.test(trimmed) ||
-    /^blob:/i.test(trimmed) ||
-    SAFE_DATA_IMAGE_RE.test(trimmed) ||
     /^[#/.]/.test(trimmed)
   ) {
+    return trimmed;
+  }
+  if (key === 'href' && /^mailto:/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (key === 'src' && (/^blob:/i.test(trimmed) || SAFE_DATA_IMAGE_RE.test(trimmed))) {
     return trimmed;
   }
   return '';

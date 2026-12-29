@@ -6,7 +6,6 @@ import MarkdownRenderer from '../components/MarkdownRenderer.js';
 import { getRepoBySlug } from '../data/repos.js';
 import {
   addThreadPost,
-  deleteThreadPost,
   getThreadPosts,
 } from '../utils/threads.js';
 import './PostPage.css';
@@ -75,11 +74,6 @@ export default function RepoThread() {
     setMode('edit');
   };
 
-  const handleDelete = (postId) => {
-    deleteThreadPost(repo.slug, postId);
-    setChain(getThreadPosts(repo.slug));
-  };
-
   return (
     <main className="thread_page">
       <section className="thread_header_card">
@@ -141,16 +135,6 @@ export default function RepoThread() {
                     >
                       Open full post →
                     </Link>
-                  )}
-                  {entry.isUserCreated && (
-                    <button
-                      type="button"
-                      className="thread_delete_btn"
-                      onClick={() => handleDelete(entry.id)}
-                      aria-label={`Delete ${entry.title}`}
-                    >
-                      Delete
-                    </button>
                   )}
                 </div>
               </header>

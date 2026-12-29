@@ -67,12 +67,79 @@
     border-color: var(--accent-solid);
 }
 
+.card_footer_actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card_delete_confirm {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.card_delete_btn {
+    border: 1px solid var(--error-border);
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-family: sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.card_delete_btn:hover {
+    opacity: 0.88;
+}
+
+.card_cancel_btn {
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-family: sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+}
+
 .card_inner {
     display: flex;
     flex-direction: column;
     height: 100%;
     padding: 28px 36px;
     gap: 14px;
+}
+
+.card_badge_row {
+    display: flex;
+    justify-content: center;
+}
+
+.card_origin_badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-family: sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.card_origin_badge_thread {
+    background-color: var(--accent-solid);
+    color: var(--accent-solid-text);
+}
+
+.card_origin_badge_general {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border-color);
 }
 
 .titlebox {

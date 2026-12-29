@@ -25,9 +25,12 @@ export default function PostPage() {
     return (
         <main className="post_page">
             <article className="post_article">
-                <Link to="/" className="post_back_link">
-                    ← Back to all posts
-                </Link>
+                <div className="post_topbar">
+                    <Link to="/" className="post_back_link">
+                        ← Back to all posts
+                    </Link>
+                    <span className="post_readonly_badge">Read-Only</span>
+                </div>
 
                 <header className="post_header">
                     <h1 className="post_title">{post.title}</h1>

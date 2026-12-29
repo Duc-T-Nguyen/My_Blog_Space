@@ -11,6 +11,8 @@ import {
     slugify,
     updatePost,
 } from '../utils/posts.js';
+import { getRepoBySlug } from '../data/repos.js';
+import { getThreadPostById, updateThreadPost } from '../utils/threads.js';
 import './PostPage.css';
 import './AddPost.css';
 
@@ -30,9 +32,15 @@ function getTodayDate() {
 
 export default function AddPost() {
     const navigate = useNavigate();
-    const { slug: editSlug } = useParams();
-    const isEditing = Boolean(editSlug);
-    const existingPost = isEditing ? getPostBySlug(editSlug) : null;
+    const { slug: editSlug, repoSlug: editRepoSlug, postId: editThreadPostId } = useParams();
+    const isEditingThreadPost = Boolean(editRepoSlug && editThreadPostId);
+    const isEditing = Boolean(editSlug || isEditingThreadPost);
+    const editRepo = isEditingThreadPost ? getRepoBySlug(editRepoSlug) : null;
+    const existingPost = isEditingThreadPost
+        ? getThreadPostById(editRepoSlug, editThreadPostId)
+        : editSlug
+          ? getPostBySlug(editSlug)
+          : null;
     const textareaRef = useRef(null);
 
     const [title, setTitle] = useState(() => existingPost?.title || '');
@@ -49,17 +57,20 @@ export default function AddPost() {
     const [error, setError] = useState('');
 
     useEffect(() => {
-        if (editSlug) {
-            const postToEdit = getPostBySlug(editSlug);
-            if (postToEdit) {
-                setTitle(postToEdit.title || '');
-                setDate(postToEdit.date || getTodayDate());
-                setSummary(postToEdit.summary || '');
-                setTagsInput((postToEdit.tags || []).join(', '));
-                setContent(postToEdit.content || '');
-                setAttachments(postToEdit.attachments || []);
-            }
-        } else {
+        const postToEdit =
+            editRepoSlug && editThreadPostId
+                ? getThreadPostById(editRepoSlug, editThreadPostId)
+                : editSlug
+                  ? getPostBySlug(editSlug)
+                  : null;
+        if (postToEdit) {
+            setTitle(postToEdit.title || '');
+            setDate(postToEdit.date || getTodayDate());
+            setSummary(postToEdit.summary || '');
+            setTagsInput((postToEdit.tags || []).join(', '));
+            setContent(postToEdit.content || '');
+            setAttachments(postToEdit.attachments || []);
+        } else if (!editSlug && !editThreadPostId) {
             setTitle('');
             setDate(getTodayDate());
             setSummary('');
@@ -69,7 +80,7 @@ export default function AddPost() {
         }
         setMode('edit');
         setError('');
-    }, [editSlug]);
+    }, [editSlug, editRepoSlug, editThreadPostId]);
 
     if (isEditing && !existingPost) {
         return (
@@ -90,7 +101,11 @@ export default function AddPost() {
         .map((tag) => tag.trim())
         .filter(Boolean);
 
-    const previewSlug = isEditing ? editSlug : slugify(title) || 'your-post-slug';
+    const previewSlug = isEditingThreadPost
+        ? editRepoSlug
+        : isEditing
+          ? editSlug
+          : slugify(title) || 'your-post-slug';
 
     const insertSnippet = ({ prefix, suffix, placeholder }) => {
         const el = textareaRef.current;
@@ -127,6 +142,19 @@ export default function AddPost() {
         }
 
         setError('');
+        if (isEditingThreadPost) {
+            updateThreadPost(editRepoSlug, editThreadPostId, {
+                title,
+                date,
+                summary,
+                tags: parsedTags,
+                content,
+                attachments,
+            });
+            navigate(`/portfolio/${editRepoSlug}`);
+            return;
+        }
+
         const saved = isEditing
             ? updatePost(editSlug, {
                   title,
@@ -173,10 +201,19 @@ export default function AddPost() {
                 <div className="add_post_topbar">
                     <div>
                         <h1 className="add_post_heading">
-                            {isEditing ? 'Edit Post' : 'Add Post'}
+                            {isEditingThreadPost
+                                ? `Edit Thread Post${editRepo ? `: ${editRepo.displayName}` : ''}`
+                                : isEditing
+                                  ? 'Edit Post'
+                                  : 'Add Post'}
                         </h1>
                         <p className="add_post_slug_hint">
-                            Route: <code>/posts/{previewSlug}</code>
+                            Route:{' '}
+                            <code>
+                                {isEditingThreadPost
+                                    ? `/portfolio/${editRepoSlug}`
+                                    : `/posts/${previewSlug}`}
+                            </code>
                         </p>
                     </div>
 

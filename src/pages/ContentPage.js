@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Cardmodule from '../components/Cardmodule.js';
-import { getAllPosts } from '../utils/posts.js';
+import { deletePost, getAllPosts } from '../utils/posts.js';
+import { deleteThreadPost, getAllThreadFeedPosts } from '../utils/threads.js';
 import './ContentPage.css';
 
 function formatArchiveGroup(dateStr) {
@@ -24,29 +25,58 @@ function getPostYear(dateStr) {
   return match ? match[1] : 'Undated';
 }
 
+function groupByArchive(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const label = formatArchiveGroup(item.date);
+    if (!groups.has(label)) {
+      groups.set(label, []);
+    }
+    groups.get(label).push(item);
+  }
+  return Array.from(groups.entries());
+}
+
 function ContentPage() {
-  const posts = getAllPosts();
+  const [generalPosts, setGeneralPosts] = useState(() => getAllPosts());
+  const [threadPosts, setThreadPosts] = useState(() => getAllThreadFeedPosts());
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTag = searchParams.get('tag') || '';
 
   const [query, setQuery] = useState('');
   const [selectedYear, setSelectedYear] = useState('all');
   const [sortOrder, setSortOrder] = useState('newest');
+  const [postScope, setPostScope] = useState('all');
+
+  const handleDeleteGeneralPost = (slug) => {
+    deletePost(slug);
+    setGeneralPosts(getAllPosts());
+  };
+
+  const handleDeleteThreadPost = (repoSlug, postId) => {
+    deleteThreadPost(repoSlug, postId);
+    setThreadPosts(getAllThreadFeedPosts());
+  };
+
+  const allCombined = useMemo(
+    () => [...generalPosts, ...threadPosts],
+    [generalPosts, threadPosts]
+  );
 
   const allTags = useMemo(() => {
     const counts = new Map();
-    for (const post of posts) {
-      for (const tag of post.tags) {
+    for (const post of allCombined) {
+      for (const tag of post.tags || []) {
         counts.set(tag, (counts.get(tag) || 0) + 1);
       }
     }
     return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [posts]);
+  }, [allCombined]);
 
   const allYears = useMemo(() => {
-    const years = new Set(posts.map((post) => getPostYear(post.date)));
+    const years = new Set(allCombined.map((post) => getPostYear(post.date)));
     return Array.from(years).sort((a, b) => b.localeCompare(a));
-  }, [posts]);
+  }, [allCombined]);
 
   const handleTagSelect = (tag) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -61,6 +91,7 @@ function ContentPage() {
   const handleClearFilters = () => {
     setQuery('');
     setSelectedYear('all');
+    setPostScope('all');
     if (selectedTag) {
       const nextParams = new URLSearchParams(searchParams);
       nextParams.delete('tag');
@@ -68,24 +99,25 @@ function ContentPage() {
     }
   };
 
-  const filteredPosts = useMemo(() => {
+  const filterAndSort = (items) => {
     const normalizedQuery = query.trim().toLowerCase();
 
-    const matching = posts.filter((post) => {
-      if (selectedTag && !post.tags.includes(selectedTag)) {
+    const matching = items.filter((item) => {
+      if (selectedTag && !(item.tags || []).includes(selectedTag)) {
         return false;
       }
-      if (selectedYear !== 'all' && getPostYear(post.date) !== selectedYear) {
+      if (selectedYear !== 'all' && getPostYear(item.date) !== selectedYear) {
         return false;
       }
       if (!normalizedQuery) {
         return true;
       }
       const haystack = [
-        post.title,
-        post.summary,
-        post.content,
-        ...post.tags,
+        item.title,
+        item.summary,
+        item.content,
+        item.repoName || '',
+        ...(item.tags || []),
       ]
         .join(' ')
         .toLowerCase();
@@ -96,22 +128,32 @@ function ContentPage() {
       const cmp = (a.date || '').localeCompare(b.date || '');
       return sortOrder === 'newest' ? -cmp : cmp;
     });
-  }, [posts, query, selectedTag, selectedYear, sortOrder]);
+  };
 
-  const archiveGroups = useMemo(() => {
-    const groups = new Map();
-    for (const post of filteredPosts) {
-      const label = formatArchiveGroup(post.date);
-      if (!groups.has(label)) {
-        groups.set(label, []);
-      }
-      groups.get(label).push(post);
-    }
-    return Array.from(groups.entries());
-  }, [filteredPosts]);
+  const filteredGeneral = useMemo(
+    () => (postScope === 'thread' ? [] : filterAndSort(generalPosts)),
+    [generalPosts, query, selectedTag, selectedYear, sortOrder, postScope]
+  );
 
+  const filteredThread = useMemo(
+    () => (postScope === 'general' ? [] : filterAndSort(threadPosts)),
+    [threadPosts, query, selectedTag, selectedYear, sortOrder, postScope]
+  );
+
+  const generalArchiveGroups = useMemo(
+    () => groupByArchive(filteredGeneral),
+    [filteredGeneral]
+  );
+
+  const threadArchiveGroups = useMemo(
+    () => groupByArchive(filteredThread),
+    [filteredThread]
+  );
+
+  const totalShown = filteredGeneral.length + filteredThread.length;
+  const totalCount = generalPosts.length + threadPosts.length;
   const hasActiveFilters = Boolean(
-    query.trim() || selectedTag || selectedYear !== 'all'
+    query.trim() || selectedTag || selectedYear !== 'all' || postScope !== 'all'
   );
 
   return (
@@ -119,7 +161,7 @@ function ContentPage() {
       <header className="content_header">
         <h1 className="content_title">Search and Edit</h1>
         <p className="content_subtitle">
-          Search posts, filter by tag or year, browse the archive, and edit articles.
+          Search, filter, edit, or delete general posts and repository thread posts.
         </p>
       </header>
 
@@ -130,7 +172,7 @@ function ContentPage() {
               type="search"
               className="content_search_input"
               aria-label="Search posts"
-              placeholder="Search by title, keyword, or tag..."
+              placeholder="Search by title, keyword, tag, or thread..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -169,6 +211,33 @@ function ContentPage() {
           </div>
         </div>
 
+        <div className="scope_filter_bar" role="group" aria-label="Filter by post type">
+          <button
+            type="button"
+            className={`tag_pill ${postScope === 'all' ? 'tag_pill_active' : ''}`}
+            aria-pressed={postScope === 'all'}
+            onClick={() => setPostScope('all')}
+          >
+            All Sections ({totalCount})
+          </button>
+          <button
+            type="button"
+            className={`tag_pill ${postScope === 'general' ? 'tag_pill_active' : ''}`}
+            aria-pressed={postScope === 'general'}
+            onClick={() => setPostScope('general')}
+          >
+            General Posts ({generalPosts.length})
+          </button>
+          <button
+            type="button"
+            className={`tag_pill ${postScope === 'thread' ? 'tag_pill_active' : ''}`}
+            aria-pressed={postScope === 'thread'}
+            onClick={() => setPostScope('thread')}
+          >
+            Thread Posts ({threadPosts.length})
+          </button>
+        </div>
+
         {allTags.length > 0 && (
           <div className="tag_filter_bar" role="group" aria-label="Filter by tag">
             <button
@@ -177,7 +246,7 @@ function ContentPage() {
               aria-pressed={!selectedTag}
               onClick={() => handleTagSelect('')}
             >
-              All ({posts.length})
+              All ({totalCount})
             </button>
             {allTags.map(([tag, count]) => (
               <button
@@ -195,8 +264,8 @@ function ContentPage() {
 
         <div className="results_bar">
           <span>
-            Showing {filteredPosts.length} of {posts.length}{' '}
-            {posts.length === 1 ? 'post' : 'posts'}
+            Showing {totalShown} of {totalCount}{' '}
+            {totalCount === 1 ? 'post' : 'posts'}
             {selectedTag ? ` tagged #${selectedTag}` : ''}
           </span>
           {hasActiveFilters && (
@@ -211,7 +280,7 @@ function ContentPage() {
         </div>
       </section>
 
-      {archiveGroups.length === 0 ? (
+      {totalShown === 0 ? (
         <section className="content_empty">
           <h2>No matching posts</h2>
           <p>Try a different search term or clear your active filters.</p>
@@ -226,35 +295,102 @@ function ContentPage() {
           )}
         </section>
       ) : (
-        <div className="archive_groups">
-          {archiveGroups.map(([groupLabel, groupPosts]) => (
+        <div className="separated_post_sections">
+          {generalArchiveGroups.length > 0 && (
             <section
-              key={groupLabel}
-              className="archive_section"
-              aria-label={`Archive ${groupLabel}`}
+              className="post_category_section"
+              aria-label="General posts section"
             >
-              <div className="archive_section_header">
-                <h2 className="archive_section_title">{groupLabel}</h2>
+              <div className="post_category_header">
+                <h2 className="post_category_title">General Posts</h2>
                 <span className="archive_section_count">
-                  {groupPosts.length} {groupPosts.length === 1 ? 'post' : 'posts'}
+                  {filteredGeneral.length}{' '}
+                  {filteredGeneral.length === 1 ? 'post' : 'posts'}
                 </span>
               </div>
-              <div className="card_container archive_card_grid">
-                {groupPosts.map((post) => (
-                  <Cardmodule
-                    key={post.slug}
-                    to={`/posts/${post.slug}`}
-                    editTo={`/edit-post/${post.slug}`}
-                    title={post.title}
-                    description={post.summary}
-                    date={post.date}
-                    readTime={post.readTime}
-                    tags={post.tags}
-                  />
+
+              <div className="archive_groups">
+                {generalArchiveGroups.map(([groupLabel, groupPosts]) => (
+                  <div key={`general-${groupLabel}`} className="archive_section">
+                    <div className="archive_section_header">
+                      <h3 className="archive_section_title">{groupLabel}</h3>
+                      <span className="archive_section_count">
+                        {groupPosts.length}{' '}
+                        {groupPosts.length === 1 ? 'post' : 'posts'}
+                      </span>
+                    </div>
+                    <div className="card_container archive_card_grid">
+                      {groupPosts.map((post) => (
+                        <Cardmodule
+                          key={post.slug}
+                          to={`/posts/${post.slug}`}
+                          editTo={`/edit-post/${post.slug}`}
+                          onDelete={() => handleDeleteGeneralPost(post.slug)}
+                          title={post.title}
+                          description={post.summary}
+                          date={post.date}
+                          readTime={post.readTime}
+                          tags={post.tags}
+                          badge="General Post"
+                          badgeVariant="general"
+                          actionLabel="Read post →"
+                        />
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             </section>
-          ))}
+          )}
+
+          {threadArchiveGroups.length > 0 && (
+            <section
+              className="post_category_section"
+              aria-label="Thread posts section"
+            >
+              <div className="post_category_header">
+                <h2 className="post_category_title">Thread Posts</h2>
+                <span className="archive_section_count">
+                  {filteredThread.length}{' '}
+                  {filteredThread.length === 1 ? 'post' : 'posts'}
+                </span>
+              </div>
+
+              <div className="archive_groups">
+                {threadArchiveGroups.map(([groupLabel, groupPosts]) => (
+                  <div key={`thread-${groupLabel}`} className="archive_section">
+                    <div className="archive_section_header">
+                      <h3 className="archive_section_title">{groupLabel}</h3>
+                      <span className="archive_section_count">
+                        {groupPosts.length}{' '}
+                        {groupPosts.length === 1 ? 'post' : 'posts'}
+                      </span>
+                    </div>
+                    <div className="card_container archive_card_grid">
+                      {groupPosts.map((entry) => (
+                        <Cardmodule
+                          key={`${entry.repoSlug}-${entry.id}`}
+                          to={`/portfolio/${entry.repoSlug}`}
+                          editTo={`/edit-thread-post/${entry.repoSlug}/${entry.id}`}
+                          onDelete={() =>
+                            handleDeleteThreadPost(entry.repoSlug, entry.id)
+                          }
+                          title={entry.title}
+                          description={entry.summary}
+                          date={entry.date}
+                          readTime={entry.readTime}
+                          tags={entry.tags}
+                          badge={`Thread: ${entry.repoName}`}
+                          badgeVariant="thread"
+                          actionLabel="Read in thread →"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </main>

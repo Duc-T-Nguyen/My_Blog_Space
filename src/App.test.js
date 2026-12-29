@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { MAX_LOCAL_FILE_SIZE, readFileAsAttachment } from './utils/attachments';
+import {
+  MAX_LOCAL_FILE_SIZE,
+  getSafeAttachmentUrl,
+  readFileAsAttachment,
+} from './utils/attachments';
 import { getAllPosts, getPostBySlug, parseFrontmatter } from './utils/posts';
 
 beforeEach(() => {
@@ -17,11 +21,23 @@ test('renders navigation bar with Search and Edit, Add Post, Portfolio, and Abou
   expect(screen.getByRole('link', { name: 'Add Post' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Portfolio' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'About' })).toBeInTheDocument();
+
+  // Main is read-only (no Edit/Delete buttons) and shows chronological General + Thread posts with badges
+  expect(screen.queryByRole('button', { name: /Delete/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /^Edit /i })).not.toBeInTheDocument();
   expect(screen.getByText(/Welcome to My Blog Space/i)).toBeInTheDocument();
   expect(screen.getByText(/Building a Fast Blog with React and Vite/i)).toBeInTheDocument();
+  expect(screen.getByText(/Repo Threads & Markdown Attachments Launch/i)).toBeInTheDocument();
+  expect(screen.getByText('Thread: My Blog Space')).toBeInTheDocument();
+  expect(screen.getByText('Thread: Time-Travel Proxy')).toBeInTheDocument();
+
+  // Verify chronological order (2026-12-28 thread post appears before 2026-12-27 general post)
+  const cardHeadings = screen.getAllByRole('heading', { level: 2 });
+  expect(cardHeadings[0]).toHaveTextContent(/Repo Threads & Markdown Attachments Launch/i);
+  expect(cardHeadings[1]).toHaveTextContent(/Welcome to My Blog Space/i);
 });
 
-test('navigates to dynamic post route when clicking a post card', async () => {
+test('navigates to read-only post route when clicking a post card on Main', async () => {
   const user = userEvent.setup();
   render(<App />);
 
@@ -29,7 +45,9 @@ test('navigates to dynamic post route when clicking a post card', async () => {
 
   expect(window.location.pathname).toBe('/posts/welcome-to-my-blog-space');
   expect(screen.getByRole('heading', { name: /How Publishing Works/i })).toBeInTheDocument();
-  expect(screen.getByText(/Back to all posts/i)).toBeInTheDocument();
+  expect(screen.getByText(/Read-Only/i)).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /Edit Post/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Delete/i })).not.toBeInTheDocument();
 });
 
 test('navigates to Add Post, toggles between edit and read-only preview, and publishes', async () => {
@@ -97,7 +115,9 @@ test('filters Search and Edit page by search, tag, and archive sort order', asyn
 
   await user.click(screen.getByRole('link', { name: 'Search and Edit' }));
   expect(screen.getByRole('heading', { name: /Search and Edit/i })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: /December 2026/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'General Posts' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Thread Posts' })).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { name: /December 2026/i }).length).toBeGreaterThanOrEqual(1);
 
   // Search filter
   const searchInput = screen.getByRole('searchbox', { name: /Search posts/i });
@@ -119,10 +139,12 @@ test('filters Search and Edit page by search, tag, and archive sort order', asyn
   expect(screen.getByText(/Building a Fast Blog with React and Vite/i)).toBeInTheDocument();
   expect(screen.queryByText(/Welcome to My Blog Space/i)).not.toBeInTheDocument();
 
-  // Clear tag filter and test sort order
+  // Clear tag filter, narrow to General Posts, and test sort order
   await user.click(screen.getByRole('button', { name: /^All \(/i }));
+  await user.click(screen.getByRole('button', { name: /^General Posts \(/i }));
   await user.selectOptions(screen.getByLabelText(/Sort posts/i), 'oldest');
   const headings = screen.getAllByRole('heading', { level: 2 });
+  // headings[0] is "General Posts", headings[1] is oldest general post
   expect(headings[1]).toHaveTextContent(/Frontend Security Checklist/i);
 });
 
@@ -200,12 +222,15 @@ test('renders Portfolio with all repos, filters repos, and opens repo threads wi
   await user.click(screen.getByRole('button', { name: /Post to Thread/i }));
 
   expect(screen.getByRole('heading', { name: 'Replay Engine Notes' })).toBeInTheDocument();
-  expect(screen.getByText(/2 posts in chain/i)).toBeInTheDocument();
+  expect(screen.getByText(/3 posts in chain/i)).toBeInTheDocument();
+  // Delete button is not exposed on the thread page itself (only behind Search and Edit)
+  expect(screen.queryByRole('button', { name: /Delete Replay Engine Notes/i })).not.toBeInTheDocument();
 
-  // Delete the user-added thread post
+  // Navigate to Search and Edit to delete the thread post
+  await user.click(screen.getByRole('link', { name: 'Search and Edit' }));
   await user.click(screen.getByRole('button', { name: /Delete Replay Engine Notes/i }));
-  expect(screen.queryByRole('heading', { name: 'Replay Engine Notes' })).not.toBeInTheDocument();
-  expect(screen.getByText(/1 post in chain/i)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Confirm delete Replay Engine Notes/i }));
+  expect(screen.queryByText('Replay Engine Notes')).not.toBeInTheDocument();
 });
 
 test('renders About page with real sections and no lorem ipsum', async () => {
@@ -325,6 +350,68 @@ test('views files inline in markdown and expands PNG/text attachments to full vi
     screen.getByRole('dialog', { name: /Full view of readme-notes\.txt/i })
   ).toBeInTheDocument();
   expect(await screen.findByText(/Full file contents line 1/i)).toBeInTheDocument();
+});
+
+test('deletes general and thread posts exclusively from Search and Edit with confirmation', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  // Delete a general post from Search and Edit
+  await user.click(screen.getByRole('link', { name: 'Search and Edit' }));
+  await user.click(screen.getByRole('button', { name: /Delete Welcome to My Blog Space/i }));
+  await user.click(
+    screen.getByRole('button', { name: /Confirm delete Welcome to My Blog Space/i })
+  );
+  expect(screen.queryByText(/Welcome to My Blog Space/i)).not.toBeInTheDocument();
+  expect(getPostBySlug('welcome-to-my-blog-space')).toBeUndefined();
+
+  // Edit a thread post from Search and Edit
+  await user.click(
+    screen.getByRole('link', { name: /Edit Proxy Architecture & Replay Design Notes/i })
+  );
+  expect(window.location.pathname).toBe(
+    '/edit-thread-post/time-travel-proxy/seed-time-travel-proxy-1'
+  );
+  const titleInput = screen.getByPlaceholderText(/Enter post title/i);
+  await user.clear(titleInput);
+  await user.type(titleInput, 'Updated Proxy Replay Notes');
+  await user.click(screen.getByRole('button', { name: /Save Changes/i }));
+  expect(window.location.pathname).toBe('/portfolio/time-travel-proxy');
+  expect(screen.getByRole('heading', { name: 'Updated Proxy Replay Notes' })).toBeInTheDocument();
+});
+
+test('blocks prototype pollution in frontmatter and unsafe attachment URLs', () => {
+  const parsed = parseFrontmatter(
+    '---\ntitle: Safe\n__proto__: polluted\nconstructor: bad\n---\nBody'
+  );
+  expect(parsed.data.title).toBe('Safe');
+  expect(({}).polluted).toBeUndefined();
+  expect(Object.prototype.hasOwnProperty.call(parsed.data, '__proto__')).toBe(false);
+  expect(Object.prototype.hasOwnProperty.call(parsed.data, 'constructor')).toBe(false);
+
+  expect(
+    getSafeAttachmentUrl({ isLocal: false, url: 'javascript:alert(1)' })
+  ).toBe('');
+  expect(
+    getSafeAttachmentUrl({ isLocal: true, url: 'data:text/html,<script>alert(1)</script>' })
+  ).toBe('');
+  expect(
+    getSafeAttachmentUrl(
+      { isLocal: true, url: 'data:image/svg+xml,<svg onload=alert(1)>' },
+      '',
+      'image'
+    )
+  ).toBe('');
+  expect(
+    getSafeAttachmentUrl(
+      { isLocal: true, url: 'data:image/png;base64,iVBORw0KGgo=' },
+      '',
+      'image'
+    )
+  ).toBe('data:image/png;base64,iVBORw0KGgo=');
+  expect(
+    getSafeAttachmentUrl({ isLocal: false, url: 'https://github.com/Duc-T-Nguyen' })
+  ).toBe('https://github.com/Duc-T-Nguyen');
 });
 
 test('loads posts sorted newest first and parses frontmatter', () => {

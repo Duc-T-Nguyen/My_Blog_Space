@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { formatFileSize, isTextAttachment } from '../utils/attachments.js';
+import {
+  formatFileSize,
+  getSafeAttachmentUrl,
+  isTextAttachment,
+} from '../utils/attachments.js';
 import { getBlobFromStore, isIndexedDbAvailable } from '../utils/blobStore.js';
 import AttachmentViewerModal from './AttachmentViewerModal.js';
 import './AttachmentList.css';
@@ -68,7 +72,12 @@ export default function AttachmentList({ attachments = [] }) {
 
       <div className="attachment_list_grid">
         {attachments.map((item) => {
-          const effectiveUrl = item.url || resolvedUrls[item.id] || '';
+          const rawUrl = item.url || resolvedUrls[item.id] || '';
+          const effectiveUrl = getSafeAttachmentUrl(
+            item,
+            rawUrl,
+            item.kind === 'image' ? 'image' : item.kind === 'pdf' ? 'pdf' : 'link'
+          );
           const canExpand =
             (item.kind === 'image' && Boolean(effectiveUrl)) ||
             (item.kind === 'pdf' && Boolean(effectiveUrl)) ||
