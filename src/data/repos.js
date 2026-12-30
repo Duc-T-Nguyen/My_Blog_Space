@@ -1,5 +1,27 @@
 export const REPOS = [
   {
+    slug: 'wytranslate',
+    name: 'wytranslate',
+    displayName: 'WyTranslate',
+    description:
+      'Python translation utility and workflow tool for fast text and document translation.',
+    language: 'Python',
+    category: 'AI & ML',
+    updatedAt: '2026-12-30',
+    repoUrl: 'https://github.com/Duc-T-Nguyen/wytranslate',
+  },
+  {
+    slug: 'cadence',
+    name: 'cadence',
+    displayName: 'Cadence',
+    description:
+      'Python project built around rhythmic workflows, scheduling, and automation.',
+    language: 'Python',
+    category: 'Systems & Apps',
+    updatedAt: '2026-12-29',
+    repoUrl: 'https://github.com/Duc-T-Nguyen/cadence',
+  },
+  {
     slug: 'my-blog-space',
     name: 'My_Blog_Space',
     displayName: 'My Blog Space',
@@ -254,27 +276,6 @@ export const REPOS = [
     category: 'Data & Algorithms',
     updatedAt: '2025-05-02',
     repoUrl: 'https://github.com/Duc-T-Nguyen/Prolog-Zebra-Puzzle',
-  },
-  {
-    slug: 'mlflow',
-    name: 'mlflow',
-    displayName: 'MLflow',
-    description: 'Open source platform for the machine learning lifecycle.',
-    language: 'MLOps',
-    category: 'AI & ML',
-    updatedAt: '2025-04-01',
-    repoUrl: 'https://github.com/Duc-T-Nguyen/mlflow',
-  },
-  {
-    slug: 'news-scrapper-application',
-    name: 'News-Scrapper-Application',
-    displayName: 'News Scrapper Application',
-    description:
-      'Python web scraping application for gathering and summarizing news headlines.',
-    language: 'Python',
-    category: 'Security & Tools',
-    updatedAt: '2024-07-08',
-    repoUrl: 'https://github.com/Duc-T-Nguyen/News-Scrapper-Application',
   },
   {
     slug: 'data-visualization-using-plotly',

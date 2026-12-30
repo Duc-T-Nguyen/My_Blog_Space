@@ -197,6 +197,12 @@ test('renders Portfolio with all repos, filters repos, and opens repo threads wi
   expect(window.location.pathname).toBe('/Portfolio');
   expect(screen.getByRole('heading', { name: 'Portfolio' })).toBeInTheDocument();
   expect(screen.getByText(/Showing 26 of 26 repositories/i)).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'WyTranslate' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Cadence' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'MLflow' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: 'News Scrapper Application' })
+  ).not.toBeInTheDocument();
 
   // Search for a specific repo
   const repoSearch = screen.getByRole('searchbox', { name: /Search repositories/i });
